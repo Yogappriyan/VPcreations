@@ -36,9 +36,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 border border-emerald-600/40"></span>
           </div>
 
-          {/* Browser Address / Tab Pill */}
-          <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-md bg-slate-950/80 border border-slate-800 text-[11px] font-mono text-slate-300 max-w-[200px] truncate">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+          {/* Browser Address Bar */}
+          <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-md bg-slate-950/90 border border-slate-800 text-[11px] font-mono text-slate-400 max-w-[210px] truncate">
             <span className="truncate">{browserTabTitle}</span>
           </div>
 
@@ -84,12 +83,10 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
 
       {/* Card Body (Matching Reference Image Layout) */}
       <div className="flex flex-col flex-1 p-5 sm:p-6">
-        {/* Category Badge */}
-        <div className="flex items-center gap-2 mb-2">
-          <span className="px-2.5 py-0.5 rounded-full bg-cyan-950/70 border border-cyan-500/30 text-cyan-300 font-mono text-[11px] font-medium tracking-wide">
-            {project.category}
-          </span>
-        </div>
+        {/* Category Metadata (Unboxed) */}
+        <p className="text-xs font-medium text-sky-400 mb-1.5 truncate">
+          {project.category}
+        </p>
 
         {/* Title & External Link Row */}
         <div className="flex items-center justify-between gap-2 mb-2">

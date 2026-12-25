@@ -1,396 +1,531 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  ArrowRight, 
-  Download, 
-  Sparkles, 
-  CheckCircle, 
-  Code2, 
-  Cpu, 
-  Zap, 
-  ExternalLink,
-  MessageCircle,
-  Briefcase
-} from 'lucide-react';
-import { 
-  useProjects, 
-  useSkills, 
-  useTestimonials, 
-  useSettings 
-} from '../hooks/usePortfolioData';
-import { Button } from '../components/common/Button';
+import { ArrowRight, Check, Code2, Mail, MessageCircle, Phone, Zap } from 'lucide-react';
+import { ASSETS } from '../lib/assets';
+import { useProjects, useServices, useSettings } from '../hooks/usePortfolioData';
+import { getPublicEmail } from '../lib/firebase';
+import { sanitizeWhatsappNumber } from '../lib/utils';
+import {
+  AUTOMATION_WORKFLOW_DIAGRAMS,
+  INDUSTRIES,
+  WHY_CHOOSE_VP,
+  SOFTWARE_DELIVERY_PLATFORMS,
+} from '../data/companyContent';
 import { SectionHeader } from '../components/common/SectionHeader';
-import { TechMarquee } from '../components/common/TechMarquee';
+import { ServiceCard } from '../components/cards/ServiceCard';
 import { ProjectCard } from '../components/cards/ProjectCard';
-import { SkillCard } from '../components/cards/SkillCard';
-import { TestimonialCard } from '../components/cards/TestimonialCard';
 import { ProcessSection } from '../components/common/ProcessSection';
 import { ContactForm } from '../components/forms/ContactForm';
-import { sanitizeWhatsappNumber } from '../lib/utils';
 
 export const Home: React.FC = () => {
-  const { settings } = useSettings();
   const { projects } = useProjects();
-  const { skills } = useSkills();
-  const { testimonials } = useTestimonials();
+  const { services } = useServices();
+  const { settings } = useSettings();
 
-  // Featured items
-  const featuredProjects = projects.filter(p => p.featured).slice(0, 6);
-  const highlightSkills = skills.slice(0, 8);
-
-  const brandName = settings.name || 'VP CREATIONS';
-  const brandTagline = settings.tagline || 'WE BUILD YOUR IDEAS';
-  const personName = settings.personName || 'VISHWA';
+  const publicEmail = getPublicEmail(settings.email);
+  const featuredProjects = projects.filter((p) => p.featured).slice(0, 6);
+  const displayProjects = featuredProjects.length > 0 ? featuredProjects : projects.slice(0, 6);
+  const displayServices = services.slice(0, 7);
 
   const whatsappUrl = `https://wa.me/${sanitizeWhatsappNumber(settings.whatsappNumber)}?text=${encodeURIComponent(
-    `Hi ${personName}, I found ${brandName} and would like to discuss a website/project.`
+    'Hello VP Creations, I would like to discuss a digital solution for my business.'
   )}`;
 
+  const sampleFlow = AUTOMATION_WORKFLOW_DIAGRAMS[0];
+
   return (
-    <div className="min-h-screen">
-      
-      {/* ================================================== */}
-      {/* 5. HERO SECTION */}
-      {/* ================================================== */}
-      <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
-        {/* Background glow meshes */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-cyan-600/10 rounded-full blur-[140px] pointer-events-none"></div>
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-96 h-96 bg-blue-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+    <div className="min-h-screen bg-[#040711] text-slate-100">
+      {/* 1. HERO SECTION (Restored Original Centered Visual) */}
+      <section className="relative pt-28 pb-20 lg:pt-32 lg:pb-24 overflow-hidden">
+        <div className="absolute inset-0 bg-subtle-grid opacity-30 pointer-events-none" />
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[780px] h-[420px] bg-cyan-500/10 rounded-full blur-[130px] pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          
-          {/* Centered Hero Content */}
-          <div className="max-w-4xl mx-auto text-center flex flex-col items-center space-y-6">
-            
-            {/* Brand Chip */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 text-xs font-mono tracking-widest uppercase shadow-[0_0_20px_rgba(6,182,212,0.2)] mx-auto">
-              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-              {brandName} • {brandTagline}
-            </div>
-
-            {/* Sub-heading / Greeting */}
-            <div className="space-y-2 text-center">
-              <h2 className="text-xl sm:text-2xl font-mono text-slate-300 tracking-wide font-medium">
-                HI, I'M{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 font-bold uppercase">
-                  {personName}
-                </span>
-              </h2>
-              <p className="text-xs sm:text-sm font-mono tracking-widest text-cyan-400 font-semibold uppercase">
-                {settings.heroSubtitle || 'A FULL STACK DEVELOPER'}
-              </p>
-            </div>
-
-            {/* Main Headline */}
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black text-white tracking-tight leading-[1.1] font-['Outfit'] text-center">
-              {settings.heroTitle && settings.heroTitle !== 'I TURN IDEAS INTO DIGITAL EXPERIENCES.' ? (
-                settings.heroTitle
-              ) : (
-                <>
-                  I TURN IDEAS INTO<br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 underline decoration-cyan-500/30 underline-offset-8">
-                    DIGITAL EXPERIENCES.
-                  </span>
-                </>
-              )}
-            </h1>
-
-            {/* Description */}
-            <p className="text-base sm:text-xl text-slate-300 leading-relaxed max-w-3xl mx-auto text-center">
-              {settings.heroDescription || "I build modern websites, web applications and digital solutions that help businesses grow. Clean design, powerful functionality and real-world impact — that's what I create."}
-            </p>
-
-            {/* Action Buttons */}
-            <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
-              <Button to="/projects" variant="primary" size="lg">
-                VIEW MY WORK
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-
-              <Button to="/resume" variant="secondary" size="lg">
-                <Download className="w-4 h-4 text-cyan-400" />
-                DOWNLOAD RESUME
-              </Button>
-
-              <Button to="/contact" variant="outline" size="lg">
-                LET'S TALK
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </div>
-
-            {/* Quick WhatsApp pill */}
-            <div className="pt-1 flex justify-center">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono text-emerald-400 hover:text-emerald-300 transition-colors"
-              >
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                Available for new projects • Direct WhatsApp consultation →
-              </a>
-            </div>
-
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+          {/* Top Brand Pill */}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-950/35 border border-cyan-500/35 text-cyan-400 text-[11px] font-mono tracking-[0.16em] uppercase mb-7">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" aria-hidden="true" />
+            <span>VP Creations • We Build Your Ideas</span>
           </div>
 
-          {/* Centered Workspace Visual Showcase */}
+          {/* Intro & Role */}
+          <p className="text-xl sm:text-2xl font-bold tracking-[0.1em] uppercase text-white font-['Outfit']">
+            Hi, I'm{' '}
+            <span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+              Vishwa
+            </span>
+          </p>
+          <p className="text-xs font-mono tracking-[0.2em] uppercase text-cyan-400 mt-1.5 mb-6">
+            A Full Stack Developer
+          </p>
+
+          {/* Main Headline */}
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-extrabold uppercase tracking-tight text-white leading-[1.04] font-['Outfit']">
+            I Turn Ideas Into
+            <br />
+            Digital Experiences.
+          </h1>
+
+          {/* Supporting Copy */}
+          <p className="mt-6 text-sm sm:text-base md:text-lg text-slate-300/90 leading-relaxed max-w-2xl mx-auto">
+            I build modern websites, web applications and digital solutions that help businesses
+            grow. Clean design, powerful functionality and real-world impact — that's what I
+            create.
+          </p>
+
+          {/* Action Buttons */}
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+            <Link
+              to="/projects"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-bold text-xs tracking-wider uppercase transition-all shadow-lg shadow-cyan-500/20 whitespace-nowrap shrink-0"
+            >
+              <span>View My Work</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-transparent hover:bg-cyan-500/10 border border-cyan-500/45 text-cyan-400 font-semibold text-xs tracking-wider uppercase transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>Let's Talk</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          {/* Availability Line */}
+          <div className="mt-6">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-xs font-mono text-emerald-400 hover:text-emerald-300 transition-colors"
+            >
+              <span className="w-2 h-2 rounded-full bg-emerald-400/70" aria-hidden="true" />
+              <span>Available for new projects • Direct WhatsApp consultation</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          {/* Framed Hero Workspace Showcase */}
           <div className="mt-14 max-w-4xl mx-auto relative">
-            <div className="relative rounded-3xl p-2.5 bg-gradient-to-b from-cyan-500/30 via-slate-800 to-blue-600/20 shadow-2xl shadow-cyan-950/60">
-              <div className="relative rounded-2xl overflow-hidden bg-slate-950 aspect-[16/9] sm:aspect-[21/9] md:aspect-[16/8]">
+            <div className="relative rounded-3xl overflow-hidden border border-cyan-500/30 bg-[#080d1a] shadow-[0_0_65px_-18px_rgba(6,182,212,0.28)]">
+              <img
+                src="/images/hero-workspace.jpg"
+                alt="VP Creations full-stack development workspace with analytics dashboard"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto aspect-[16/9] object-cover block"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#040711]/70 via-transparent to-[#040711]/20 pointer-events-none" />
+
+              {/* Top-left Brand Tag */}
+              <div className="absolute top-4 left-4 sm:top-5 sm:left-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#040711]/85 border border-slate-700/80 backdrop-blur-md">
                 <img
-                  src={settings.heroImage || '/images/hero-workspace.jpg'}
-                  alt={`${personName} Software Workspace`}
-                  className="w-full h-full object-cover object-center transform hover:scale-105 transition-transform duration-700"
+                  src="/images/vp-logo.jpg"
+                  alt="VP Creations"
+                  referrerPolicy="no-referrer"
+                  className="w-4 h-4 rounded object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
+                <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-white">
+                  VP Creations
+                </span>
+              </div>
 
-                {/* Integrated Logo Watermark */}
-                <div className="absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-cyan-500/30 backdrop-blur-md">
-                  <div className="w-5 h-5 rounded-md overflow-hidden">
-                    <img src="/images/vp-logo.jpg" alt="VP" className="w-full h-full object-cover" />
-                  </div>
-                  <span className="text-[11px] font-mono font-bold text-white tracking-wider">{brandName}</span>
-                </div>
-
-                {/* Active Status Badge */}
-                <div className="absolute bottom-4 left-4 right-4 sm:left-auto sm:right-4 p-3 rounded-xl bg-slate-900/80 border border-slate-700/60 backdrop-blur-md flex items-center justify-between sm:justify-start gap-4">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span className="text-xs font-mono text-slate-200">Architecture & Deploy Ready</span>
-                  </div>
-                  <span className="text-[11px] font-mono text-cyan-400 font-semibold">Full-Stack & AI</span>
-                </div>
+              {/* Bottom-right Status Pill */}
+              <div className="hidden sm:inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#040711]/90 border border-slate-700/80 backdrop-blur-md absolute bottom-4 right-4 sm:bottom-5 sm:right-5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                <span className="text-[11px] font-mono text-slate-200">
+                  Architecture &amp; Deploy Ready
+                </span>
+                <span className="text-[11px] font-mono text-cyan-400 font-semibold">
+                  Full-Stack &amp; AI
+                </span>
               </div>
             </div>
 
-            {/* Floating Metric 1 */}
-            <div className="absolute -bottom-6 -left-4 sm:left-6 hidden sm:flex items-center gap-3 p-3.5 rounded-2xl bg-slate-900/90 border border-cyan-500/30 backdrop-blur-xl shadow-xl shadow-cyan-950/40">
-              <div className="p-2.5 rounded-xl bg-cyan-950 border border-cyan-500/40 text-cyan-400">
-                <Zap className="w-5 h-5" />
+            {/* Top-right Floating Card */}
+            <div className="hidden md:flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#080d1a]/95 border border-slate-700/80 backdrop-blur-xl shadow-2xl absolute -top-6 -right-6 text-left">
+              <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-400/30 flex items-center justify-center text-blue-300 shrink-0">
+                <Code2 className="w-4 h-4" />
               </div>
-              <div className="text-left">
-                <div className="text-base font-bold text-white font-mono">100% Client Score</div>
-                <div className="text-[11px] text-slate-400 font-mono">Verified Satisfaction</div>
-              </div>
-            </div>
-
-            {/* Floating Metric 2 */}
-            <div className="absolute -top-6 -right-4 sm:right-6 hidden sm:flex items-center gap-3 p-3.5 rounded-2xl bg-slate-900/90 border border-cyan-500/30 backdrop-blur-xl shadow-xl shadow-cyan-950/40">
-              <div className="p-2.5 rounded-xl bg-blue-950 border border-blue-500/40 text-sky-400">
-                <Code2 className="w-5 h-5" />
-              </div>
-              <div className="text-left">
-                <div className="text-base font-bold text-white font-mono">Production Grade</div>
-                <div className="text-[11px] text-slate-400 font-mono">Scalable Cloud Systems</div>
+              <div>
+                <p className="text-xs font-bold text-white leading-tight">Production Grade</p>
+                <p className="text-[11px] text-slate-400 leading-tight mt-0.5">
+                  Scalable Cloud Systems
+                </p>
               </div>
             </div>
-          </div>
 
-          {/* ================================================== */}
-          {/* Below Hero: Statistics */}
-          {/* ================================================== */}
-          <div className="mt-16 md:mt-24 pt-10 border-t border-slate-800/80">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-              
-              <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800/80 hover:border-cyan-500/40 transition-all text-center group">
-                <div className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-sky-400 font-['Outfit'] group-hover:scale-105 transition-transform duration-200 inline-block">
-                  {projects.length}+
-                </div>
-                <div className="text-sm font-semibold text-slate-200 mt-2">Projects Completed</div>
-                <div className="text-xs text-slate-400 font-mono mt-1">E-Commerce & Custom Web Apps</div>
+            {/* Bottom-left Floating Card */}
+            <div className="hidden md:flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#080d1a]/95 border border-cyan-500/35 backdrop-blur-xl shadow-2xl absolute -bottom-5 -left-5 text-left">
+              <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400 shrink-0">
+                <Zap className="w-4 h-4" />
               </div>
-
-              <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800/80 hover:border-cyan-500/40 transition-all text-center group">
-                <div className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-sky-400 font-['Outfit'] group-hover:scale-105 transition-transform duration-200 inline-block">
-                  3+
-                </div>
-                <div className="text-sm font-semibold text-slate-200 mt-2">Happy Clients</div>
-                <div className="text-xs text-slate-400 font-mono mt-1">Retained Business Partners</div>
+              <div>
+                <p className="text-xs font-bold text-white leading-tight">100% Client Score</p>
+                <p className="text-[11px] text-slate-400 leading-tight mt-0.5">
+                  Verified Satisfaction
+                </p>
               </div>
-
-              <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800/80 hover:border-cyan-500/40 transition-all text-center group">
-                <div className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-sky-400 font-['Outfit'] group-hover:scale-105 transition-transform duration-200 inline-block">
-                  100%
-                </div>
-                <div className="text-sm font-semibold text-slate-200 mt-2">Client Satisfaction</div>
-                <div className="text-xs text-slate-400 font-mono mt-1">On-Time & Pixel-Perfect Delivery</div>
-              </div>
-
             </div>
           </div>
-
         </div>
       </section>
 
-      {/* ================================================== */}
-      {/* 6. TRUST / TECHNOLOGY MARQUEE STRIP */}
-      {/* ================================================== */}
-      <TechMarquee />
-
-      {/* ================================================== */}
-      {/* 7. DEVELOPMENT PROCESS ("ENGINEERED FOR PRECISION") */}
-      {/* ================================================== */}
-      <ProcessSection />
-
-      {/* ================================================== */}
-      {/* 9. FEATURED PROJECTS ("FEATURED PROJECTS") */}
-      {/* ================================================== */}
-      <section className="py-24 relative bg-[#030612]/60 border-y border-cyan-500/10">
+      {/* 2. WHAT WE DO */}
+      <section className="py-20 border-t border-slate-800/60 bg-[#060a16]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium tracking-widest uppercase mb-4 bg-cyan-950/60 border border-cyan-500/30 text-cyan-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-              FEATURED PROJECTS
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-5">
+              <p className="text-xs font-medium tracking-wider uppercase text-sky-400 mb-3">
+                What We Do
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-bold text-white leading-[1.15] text-balance font-['Outfit']">
+                We Don't Just Build Websites. We Build Complete Digital Business Solutions.
+              </h2>
             </div>
-            <h2 className="text-3xl md:text-5xl font-black text-white tracking-tight leading-tight font-['Outfit']">
-              REAL PROJECTS.{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-sky-400">
-                REAL IMPACT.
-              </span>
-            </h2>
-            <p className="mt-4 text-base md:text-lg text-slate-400 leading-relaxed max-w-2xl mx-auto">
-              Production-grade e-commerce solutions, high-speed web platforms, and automated systems built for scalability and performance.
-            </p>
-          </div>
 
-          {featuredProjects.length === 0 ? (
-            <div className="text-center py-16 text-slate-400 font-mono">
-              No projects available yet.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {featuredProjects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {[
+                {
+                  title: 'Websites & Online Stores',
+                  text: 'Responsive websites, e-commerce platforms, marketplaces, and customer portals with integrated backends and payments.',
+                },
+                {
+                  title: 'AI & Workflow Automation',
+                  text: 'WhatsApp replies, lead routing, email sequences, spreadsheet syncing, approvals, and custom AI assistants.',
+                },
+                {
+                  title: 'Custom Business Software',
+                  text: 'GST billing, purchase orders, inventory, ERP, CRM, HR, finance, and industry-specific management software.',
+                },
+                {
+                  title: 'Apps, Design & Cloud Integration',
+                  text: 'Mobile applications, intuitive dashboards, API integrations, payment gateways, and reliable cloud deployment.',
+                },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  className="p-5 rounded-xl bg-[#080d1a] border border-slate-800/80"
+                >
+                  <h3 className="text-base font-semibold text-white mb-2 font-['Outfit']">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-slate-400 leading-relaxed">{item.text}</p>
+                </div>
               ))}
             </div>
-          )}
-
-          <div className="mt-14 text-center">
-            <Button to="/projects" variant="outline" size="lg">
-              View All Projects ({projects.length})
-              <ArrowRight className="w-4 h-4" />
-            </Button>
           </div>
         </div>
       </section>
 
-      {/* ================================================== */}
-      {/* SKILLS HIGHLIGHT */}
-      {/* ================================================== */}
-      <section className="py-24 relative bg-[#02040c]">
+      {/* 3. OUR CORE SERVICES (Live from Firestore) */}
+      <section className="py-24 border-t border-slate-800/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            label="TECHNICAL ARSENAL"
-            title="CORE TECHNOLOGIES &"
-            highlight="EXPERTISE"
-            description="Modern, industry-tested technologies selected for maximum speed, maintainability, and scalability."
-          />
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <SectionHeader
+              badge="Core Services"
+              title="Comprehensive Digital & Technology Capabilities"
+              subtitle="Every service category is modular — engage us for one focused build or connect multiple capabilities into one unified business system."
+              align="left"
+              className="mb-0 md:mb-0"
+            />
+            <Link
+              to="/services"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-400 hover:text-sky-300 transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>View Full Services Catalog</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {highlightSkills.map((skill) => (
-              <SkillCard key={skill.id} skill={skill} />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {displayServices.map((service, idx) => (
+              <ServiceCard key={service.id} service={service} index={idx} />
             ))}
           </div>
+        </div>
+      </section>
 
-          <div className="mt-12 text-center">
-            <Button to="/skills" variant="secondary" size="md">
-              View Complete Categorized Skills Matrix →
-            </Button>
+      {/* 4. SELECTED LIVE PROJECTS (Our Work — directly after Core Services) */}
+      <section className="py-24 border-t border-slate-800/60 bg-[#060a16]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <SectionHeader
+              badge="Our Work"
+              title="Selected Live Projects"
+              subtitle="Production websites and e-commerce platforms launched for real businesses."
+              align="left"
+              className="mb-0 md:mb-0"
+            />
+            <Link
+              to="/projects"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-400 hover:text-sky-300 transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>View All Projects ({projects.length})</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {displayProjects.map((project) => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ================================================== */}
-      {/* CLIENT TESTIMONIALS */}
-      {/* ================================================== */}
-      <section className="py-24 relative border-t border-cyan-500/15 bg-[#030612]/70">
+      {/* 5. AI & AUTOMATION SHOWCASE */}
+      <section className="py-24 border-t border-slate-800/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            label="CLIENT TESTIMONIALS"
-            title="TRUSTED BY"
-            highlight="GROWING BUSINESSES"
-            description="Direct feedback from brand founders and business owners who entrusted VP Creations with their digital vision."
-          />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
+            <div className="lg:col-span-6 flex flex-col justify-center">
+              <p className="text-xs font-medium tracking-wider uppercase text-sky-400 mb-3">
+                AI & Business Automation
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-bold text-white leading-[1.15] text-balance font-['Outfit']">
+                Your Business Shouldn't Run on Repetitive Tasks. Let Automation Handle Them.
+              </h2>
+              <p className="mt-4 text-slate-400 text-base leading-relaxed">
+                We automate repetitive workflows, connect your business tools, reduce manual work,
+                and help your team focus on what matters most.
+              </p>
 
-          {testimonials.length === 0 ? (
-            <div className="text-center py-12 text-slate-400 font-mono">
-              Client stories coming soon.
+              <ul className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-300">
+                {[
+                  'WhatsApp Business Automation',
+                  'AI Customer Support Assistants',
+                  'Sales & Lead Gen Pipelines',
+                  'Email & Follow-Up Workflows',
+                  'Google Sheets & Excel Sync',
+                  'OCR Invoice & PDF Extraction',
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link
+                  to="/automation"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-semibold text-sm transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>Explore Automation Solutions</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {testimonials.map((test) => (
-                <TestimonialCard key={test.id} testimonial={test} />
-              ))}
+
+            <div className="lg:col-span-6 flex flex-col gap-5">
+              <div className="rounded-2xl overflow-hidden border border-slate-800/80 aspect-[16/9] bg-[#080d1a]">
+                <img
+                  src={ASSETS.automationWorkflow}
+                  alt="Connected AI and workflow automation system"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+              <div className="p-5 rounded-2xl bg-[#080d1a] border border-slate-800/80">
+                <p className="text-xs font-medium text-sky-400 mb-3">
+                  Example Flow · {sampleFlow.title}
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {sampleFlow.steps.map((s, idx) => (
+                    <div key={s.title} className="p-3 rounded-lg bg-[#040711] border border-slate-800/70">
+                      <span className="text-[10px] font-mono text-sky-400 block mb-1">
+                        0{idx + 1} · {s.stage}
+                      </span>
+                      <p className="text-xs font-medium text-white leading-snug">{s.title}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-          )}
+          </div>
         </div>
       </section>
 
-      {/* ================================================== */}
-      {/* CONTACT CTA BANNER & FORM */}
-      {/* ================================================== */}
-      <section className="py-24 relative overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-cyan-600/10 rounded-full blur-[140px] pointer-events-none"></div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          
-          {/* Centered CTA Header Content */}
-          <div className="text-center max-w-3xl mx-auto space-y-5 mb-14">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium tracking-widest uppercase bg-cyan-950/60 border border-cyan-500/30 text-cyan-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-              READY TO START?
-            </div>
-
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white leading-tight font-['Outfit']">
-              LET'S BUILD SOMETHING{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-sky-400">
-                GREAT TOGETHER.
-              </span>
-            </h2>
-
-            <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
-              Have a project in mind? Whether you need a high-converting e-commerce platform, 
-              a bespoke web application, or automated enterprise workflows, let's turn your idea into reality.
-            </p>
-
-            {/* Centered Contact Quick Links */}
-            <div className="pt-3 flex flex-wrap items-center justify-center gap-4 font-mono text-sm">
-              <div className="flex items-center gap-2 text-slate-300 bg-slate-900/80 px-4 py-2 rounded-xl border border-slate-800">
-                <span className="text-cyan-400 font-bold">Phone:</span>
-                <a href={`tel:${settings.phone}`} className="hover:text-cyan-300 transition-colors font-bold">
-                  {settings.phone}
-                </a>
-              </div>
-
-              <div className="flex items-center gap-2 text-slate-300 bg-slate-900/80 px-4 py-2 rounded-xl border border-slate-800">
-                <span className="text-cyan-400 font-bold">Email:</span>
-                <a href={`mailto:${settings.email}`} className="hover:text-cyan-300 transition-colors">
-                  {settings.email}
-                </a>
+      {/* 6. CUSTOM SOFTWARE SHOWCASE */}
+      <section className="py-24 border-t border-slate-800/60 bg-[#060a16]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
+            <div className="lg:col-span-6 order-2 lg:order-1">
+              <div className="relative h-full min-h-[300px] rounded-2xl overflow-hidden border border-slate-800/80 bg-[#080d1a]">
+                <img
+                  src={ASSETS.softwareErp}
+                  alt="Custom ERP, billing, inventory, and business management software interface"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#040711]/85 via-transparent to-transparent" />
               </div>
             </div>
 
-            <div className="pt-2 flex justify-center">
+            <div className="lg:col-span-6 order-1 lg:order-2 flex flex-col justify-center">
+              <p className="text-xs font-medium tracking-wider uppercase text-sky-400 mb-3">
+                Custom Software Development
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-bold text-white leading-[1.15] text-balance font-['Outfit']">
+                Not Just Ready-Made Software. Software Built Around YOUR Business.
+              </h2>
+              <p className="mt-4 text-slate-400 text-base leading-relaxed">
+                If you can describe your business process, we can help turn it into a custom
+                software solution — from GST billing and PO management to full ERP, CRM, HR, and
+                multi-branch platforms.
+              </p>
+
+              <div className="mt-6 flex flex-wrap gap-x-3 gap-y-2 text-xs text-slate-300">
+                {SOFTWARE_DELIVERY_PLATFORMS.map((p, idx) => (
+                  <React.Fragment key={p}>
+                    <span>{p}</span>
+                    {idx < SOFTWARE_DELIVERY_PLATFORMS.length - 1 && (
+                      <span aria-hidden="true" className="text-slate-600">·</span>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link
+                  to="/software-solutions"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-semibold text-sm transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>Explore Software Solutions</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. BUSINESS SOLUTIONS BY INDUSTRY */}
+      <section className="py-20 border-t border-slate-800/60 bg-[#040711]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <SectionHeader
+              badge="Industries"
+              title="Business Solutions Across Key Sectors"
+              subtitle="Websites, internal software, and automation designed around each industry's operational needs."
+              align="left"
+              className="mb-0 md:mb-0"
+            />
+            <Link
+              to="/industries"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-400 hover:text-sky-300 transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>View All 12 Industries</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {INDUSTRIES.slice(0, 8).map((ind) => (
+              <Link
+                key={ind.id}
+                to="/industries"
+                className="p-5 rounded-xl bg-[#080d1a] border border-slate-800/80 hover:border-sky-500/40 transition-colors"
+              >
+                <h3 className="text-base font-semibold text-white mb-1.5 font-['Outfit']">
+                  {ind.name}
+                </h3>
+                <p className="text-xs text-slate-400 leading-relaxed line-clamp-2">
+                  {ind.summary}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. HOW WE TRANSFORM BUSINESSES (6-Step Process) */}
+      <ProcessSection
+        badge="How We Transform Businesses"
+        title="Understand, Plan, Design, Develop, Deploy & Support"
+      />
+
+      {/* 9. WHY CHOOSE VP CREATIONS */}
+      <section className="py-24 border-t border-slate-800/60 bg-[#060a16]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            badge="Why VP Creations"
+            title="A Practical Technology Partner Focused on Working Systems"
+            subtitle="Clear engineering, direct communication, and connected digital infrastructure without unnecessary complexity."
+            align="left"
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {WHY_CHOOSE_VP.map((item) => (
+              <div
+                key={item.index}
+                className="p-6 rounded-2xl bg-[#080d1a] border border-slate-800/80"
+              >
+                <span className="text-xs font-mono text-sky-400 tabular-nums block mb-3">
+                  {item.index}.
+                </span>
+                <h3 className="text-lg font-semibold text-white mb-2 font-['Outfit']">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-slate-400 leading-relaxed">{item.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 10. CONTACT CTA + ENQUIRY FORM */}
+      <section className="py-24 border-t border-slate-800/60 bg-[#040711]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-5 space-y-6">
+              <div>
+                <p className="text-xs font-medium tracking-wider uppercase text-sky-400 mb-3">
+                  Start Your Project
+                </p>
+                <h2 className="text-3xl sm:text-4xl font-bold text-white leading-[1.15] text-balance font-['Outfit']">
+                  Ready to Build or Automate Your Next System?
+                </h2>
+                <p className="mt-4 text-slate-400 text-base leading-relaxed">
+                  Whether you are launching a website, replacing spreadsheets with custom software,
+                  or automating repetitive customer enquiries, share your requirements and let's
+                  plan the right solution.
+                </p>
+              </div>
+
+              <div className="space-y-3 pt-4 border-t border-slate-800/70 text-sm">
+                <a
+                  href={`tel:${settings.phone}`}
+                  className="flex items-center gap-3 text-slate-300 hover:text-white transition-colors"
+                >
+                  <Phone className="w-4 h-4 text-sky-400 shrink-0" />
+                  <span className="tabular-nums">{settings.phone}</span>
+                </a>
+                <a
+                  href={`mailto:${publicEmail}`}
+                  className="flex items-center gap-3 text-slate-300 hover:text-white transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-sky-400 shrink-0" />
+                  <span>{publicEmail}</span>
+                </a>
+              </div>
+
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 shadow-[0_0_20px_rgba(16,185,129,0.3)] transition-all"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-500/30 text-emerald-300 text-sm font-semibold transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
-                CHAT DIRECTLY ON WHATSAPP
+                <span>Chat Directly on WhatsApp</span>
               </a>
             </div>
-          </div>
 
-          {/* Centered Contact Form Container */}
-          <div className="max-w-3xl mx-auto">
-            <ContactForm />
+            <div className="lg:col-span-7">
+              <ContactForm />
+            </div>
           </div>
-
         </div>
       </section>
-
     </div>
   );
 };

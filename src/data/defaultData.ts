@@ -2,254 +2,636 @@ import { Project, Service, Skill, Experience, Testimonial, WebsiteSettings } fro
 
 export const defaultSettings: WebsiteSettings = {
   name: "VP CREATIONS",
-  tagline: "WE BUILD YOUR IDEAS",
-  personName: "Vishwa",
-  profession: "Full Stack Developer, Website Developer, E-Commerce Developer & AI Specialist",
+  tagline: "Digital Transformation · AI Automation · Custom Software",
+  personName: "Vishwam Kumar",
+  profession: "Digital Transformation, AI Automation, Custom Software & Web Solutions",
   phone: "7845292609",
-  email: "designs2306@gmail.com",
+  email: "contact@vpcreations.in",
   whatsappNumber: "917845292609",
-  linkedinUrl: "https://linkedin.com/",
+  linkedinUrl: "https://linkedin.com/in/vishwam-kumar",
   githubUrl: "https://github.com/vishwamkumar",
   instagramUrl: "https://instagram.com/vpcreations.dev",
-  heroTitle: "I TURN IDEAS INTO\nDIGITAL EXPERIENCES.",
-  heroSubtitle: "A FULL STACK DEVELOPER",
-  heroDescription: "I build modern websites, web applications and digital solutions that help businesses grow. Clean design, powerful functionality and real-world impact — that's what I create.",
+  heroTitle: "We Build Digital Solutions That Power Businesses.",
+  heroSubtitle: "Digital Transformation · AI Automation · Custom Software",
+  heroDescription: "We design, develop, automate, and manage digital solutions tailored to your business needs. Whether you need a website, mobile application, AI-powered automation, billing software, ERP, CRM, or a complete business management platform, VP Creations turns your ideas into working digital solutions.",
   heroImage: "/images/hero-workspace.jpg",
   resumePdfUrl: "/resume-vishwam-kumar.pdf",
-  seoTitle: "VP Creations | Web Development, E-Commerce, AI & Automation",
-  seoDescription: "VP Creations builds modern websites, e-commerce platforms, web applications, AI integrations and business automation solutions.",
+  seoTitle: "VP Creations | Digital Transformation, AI Automation & Custom Software",
+  seoDescription: "From websites to complete business systems — VP Creations builds custom websites, e-commerce platforms, AI automation, billing software, ERP, CRM, and mobile applications.",
   favicon: "/images/vp-logo.jpg",
-  footerText: "© 2026 VP Creations. All rights reserved. Crafting cutting-edge digital experiences for modern brands."
+  footerText: "© 2026 VP Creations. All rights reserved. From Websites to Complete Business Systems."
 };
 
 export const defaultServices: Service[] = [
   {
     id: "website-development",
     slug: "website-development",
-    title: "Website Development",
-    description: "Modern, responsive and high-performing websites for businesses and brands.",
+    category: "Web & E-Commerce",
+    title: "Website & E-Commerce Development",
+    subtitle: "High-performing websites, online stores, portals, and connected web backends.",
+    description: "We engineer modern websites and complete e-commerce ecosystems — from corporate websites and product catalogues to multi-vendor marketplaces, booking platforms, and custom customer portals backed by databases, payment gateways, authentication, analytics, and automation.",
+    businessProblem: "Outdated or static websites struggle to convert visitors, lack mobile responsiveness, and force teams to handle orders, bookings, and customer enquiries manually.",
+    howItWorks: "We architect your website with a responsive frontend, secure backend APIs, database integration, admin dashboard, payment gateway, authentication, and automated enquiry/order workflows so your site operates as a real business engine.",
     icon: "Globe",
     featured: true,
     order: 1,
+    deliveryTypes: [
+      "Business Websites",
+      "E-Commerce Platforms",
+      "Multi-Vendor Marketplaces",
+      "Custom Admin Dashboards",
+      "Customer Portals",
+      "Booking Systems"
+    ],
     features: [
-      "Responsive, mobile-first design across all screens",
-      "Search Engine Optimization (SEO) structured data",
-      "Sub-second load times and Core Web Vitals optimization",
-      "Dynamic interactive UI with modern animations",
-      "CMS integration & custom admin management",
-      "Secure hosting setup and custom domain configuration",
-      "Analytics and lead conversion tracking"
+      "Responsive mobile-first design across phones, tablets, and desktops",
+      "Backend systems and cloud database integration",
+      "Custom admin dashboards for products, orders, and content",
+      "Payment gateway integration (Razorpay, UPI, Stripe)",
+      "User authentication, customer accounts, and role permissions",
+      "Analytics, conversion tracking, and technical SEO",
+      "Automated order confirmation, WhatsApp, and email notifications"
     ],
     benefits: [
-      "Attract and convert higher quality leads",
-      "Establish an unforgettable online brand authority",
-      "Flawless user experience on smartphones, tablets, and desktop",
-      "High Google search ranking with clean semantic code"
+      "Establish credible online authority across every device",
+      "Convert visitors into enquiries, bookings, or repeat buyers",
+      "Manage inventory, orders, and content from one dashboard",
+      "Connect your storefront directly with billing and automation workflows"
     ],
-    technologies: ["React", "TypeScript", "Tailwind CSS", "Vite", "Next.js", "SEO Tools"],
-    developmentProcess: [
-      { step: "01", title: "Discovery", desc: "Understanding brand identity, target demographic, and goals." },
-      { step: "02", title: "Architecture", desc: "Wireframing user flows and high-converting layouts." },
-      { step: "03", title: "Development", desc: "Pixel-perfect frontend coding with high performance." },
-      { step: "04", title: "Launch & SEO", desc: "Speed auditing, meta indexing, and DNS deployment." }
-    ],
-    faq: [
+    technologies: ["React", "TypeScript", "Next.js", "Tailwind CSS", "Node.js", "Firebase", "MongoDB", "Razorpay"],
+    subServices: [
       {
-        question: "How long does it take to develop a custom website?",
-        answer: "Typically between 1 to 3 weeks depending on feature requirements, content readiness, and custom interactions."
+        title: "Business & Corporate Websites",
+        description: "Structured company websites designed to communicate capabilities, build trust, and capture enquiries.",
+        features: ["Brand-aligned design", "Lead capture forms", "SEO-ready structure"]
       },
       {
-        question: "Will my website be mobile friendly and SEO optimized?",
-        answer: "Yes, 100%. Every website created by VP Creations is rigorously tested on 320px mobile up to 4K screens, with built-in semantic tags and Open Graph metadata."
+        title: "Professional Portfolio Websites",
+        description: "Editorial showcases for founders, studios, agencies, and service providers.",
+        features: ["Dynamic project pages", "Filterable galleries", "Fast mobile experience"]
+      },
+      {
+        title: "E-Commerce Websites",
+        description: "Complete online stores with product browsing, cart, checkout, order management, and payments.",
+        features: ["Smart filters & search", "Razorpay / Stripe checkout", "Merchant admin panel"]
+      },
+      {
+        title: "Multi-Vendor Marketplace Platforms",
+        description: "Platforms allowing multiple sellers to list products, manage stock, and track payouts.",
+        features: ["Vendor onboarding", "Commission tracking", "Centralized admin controls"]
+      },
+      {
+        title: "Online Shopping Platforms",
+        description: "High-speed retail storefronts built for apparel, lifestyle, electronics, and specialty brands.",
+        features: ["Variant & size guides", "Wishlists & coupons", "Order status tracking"]
+      },
+      {
+        title: "Product Catalogue Websites",
+        description: "Digital catalogues for wholesale, retail, and manufacturing teams needing instant enquiry routing.",
+        features: ["Structured categories", "Bulk enquiry CTAs", "Easy admin updates"]
+      },
+      {
+        title: "Landing Pages",
+        description: "Focused campaign and product launch pages structured to maximize qualified leads.",
+        features: ["Clear conversion hierarchy", "Analytics tracking", "Fast edge loading"]
+      },
+      {
+        title: "Booking & Reservation Websites",
+        description: "Scheduling platforms for rentals, appointments, clinics, hospitality, and services.",
+        features: ["Availability management", "Instant booking confirmations", "Reminder automation"]
+      },
+      {
+        title: "Real Estate Listing Platforms",
+        description: "Property discovery portals with location filters, galleries, and enquiry routing.",
+        features: ["Property filters", "Map & gallery views", "Agent lead assignment"]
+      },
+      {
+        title: "Educational Websites",
+        description: "Web platforms for schools, colleges, coaching institutes, and online course delivery.",
+        features: ["Course & admission pages", "Parent/student portals", "Enquiry pipelines"]
+      },
+      {
+        title: "Custom Admin Dashboards",
+        description: "Real-time operational control panels tailored to your team's daily tasks and data.",
+        features: ["Role-based access", "Live CRUD controls", "Exportable reports"]
+      },
+      {
+        title: "Customer Portals",
+        description: "Secure self-service portals where clients view orders, invoices, documents, and support status.",
+        features: ["Authenticated accounts", "Document access", "Status tracking"]
       }
-    ]
-  },
-  {
-    id: "web-mobile-apps",
-    slug: "web-mobile-applications",
-    title: "Web & Mobile Applications",
-    description: "Custom applications tailored to your business requirements.",
-    icon: "Smartphone",
-    featured: true,
-    order: 2,
-    features: [
-      "Full-stack web application architecture",
-      "Robust REST & GraphQL APIs",
-      "Authentication, RBAC & user permissions",
-      "Real-time database synchronizations",
-      "Cloud backend scalability & CDN delivery",
-      "Cross-platform responsive PWA support"
     ],
-    benefits: [
-      "Automate manual business operations with tailored tools",
-      "Deliver app-like performance directly in web browsers",
-      "Secure customer accounts and private data isolation"
-    ],
-    technologies: ["React", "Node.js", "Express", "TypeScript", "Firebase", "MongoDB"],
     developmentProcess: [
-      { step: "01", title: "Scoping", desc: "Mapping core functional specifications and database schemas." },
-      { step: "02", title: "Prototyping", desc: "Interactive UI/UX design and state verification." },
-      { step: "03", title: "Full-Stack Dev", desc: "Frontend React integration with resilient API services." },
-      { step: "04", title: "QA & Hardening", desc: "Stress testing, auth validation, and cloud deployment." }
+      { step: "01", title: "Understand", desc: "Mapping business goals, audience, catalog structure, and required integrations." },
+      { step: "02", title: "Plan", desc: "Defining sitemap, database schema, backend APIs, and admin controls." },
+      { step: "03", title: "Design", desc: "Creating responsive layouts and clear conversion paths." },
+      { step: "04", title: "Develop", desc: "Building frontend, backend, payments, auth, and automation hooks." },
+      { step: "05", title: "Test & Deploy", desc: "Cross-device testing, SEO checks, speed tuning, and live launch." },
+      { step: "06", title: "Support & Improve", desc: "Ongoing updates, monitoring, and feature enhancements." }
     ],
     faq: [
       {
-        question: "Can the application scale as our customer base grows?",
-        answer: "Yes, we architect using modular cloud backends (Firebase, Node.js, MongoDB) that handle scale seamlessly."
-      }
-    ]
-  },
-  {
-    id: "e-commerce-development",
-    slug: "e-commerce-development",
-    title: "E-Commerce Development",
-    description: "Complete online stores with payments, inventory, orders and administration.",
-    icon: "ShoppingBag",
-    featured: true,
-    order: 3,
-    features: [
-      "Product catalog with smart filters & search",
-      "Persistent cart, wishlists & checkout flow",
-      "Integrated Indian & International payment gateways (Razorpay, Stripe)",
-      "Automated order confirmation & WhatsApp notifications",
-      "Merchant administrative dashboard for sales & inventory",
-      "Coupon codes, discounts & flash sale timers"
-    ],
-    benefits: [
-      "Turn store visitors into loyal repeat buyers",
-      "Seamless mobile checkout reducing cart abandonment",
-      "Real-time visibility over inventory, margins, and orders"
-    ],
-    technologies: ["React", "TypeScript", "Razorpay", "Node.js", "Firebase", "Tailwind CSS"],
-    developmentProcess: [
-      { step: "01", title: "Catalog Strategy", desc: "Structuring categories, product variants, and tax/shipping logic." },
-      { step: "02", title: "Checkout Flow", desc: "Designing 1-click cart and trust-building payment screens." },
-      { step: "03", title: "Payment Integration", desc: "Implementing webhook-verified Razorpay transactions." },
-      { step: "04", title: "Store Launch", desc: "End-to-end transaction tests, inventory syncing, and go-live." }
-    ],
-    faq: [
+        question: "Do your websites include backend systems and admin panels?",
+        answer: "Yes. Every website can include a backend API, cloud database, authentication, custom admin dashboard, payment gateway, analytics, and workflow automation."
+      },
       {
-        question: "What payment gateways do you support?",
-        answer: "We support Razorpay, UPI, credit/debit cards, Net Banking, and international options like Stripe and PayPal."
+        question: "Will the site work smoothly on mobile phones?",
+        answer: "Yes. We design mobile-first and verify responsiveness across smartphones, tablets, laptops, and wide desktop screens."
+      },
+      {
+        question: "Can I update products, content, or listings myself later?",
+        answer: "Yes. We build custom admin dashboards with real-time cloud updates so authorized owners can manage listings without touching code."
       }
     ]
   },
   {
-    id: "ai-integration",
-    slug: "ai-integration",
-    title: "AI Integration",
-    description: "AI-powered features and intelligent workflows for modern businesses.",
-    icon: "Bot",
-    featured: true,
-    order: 4,
-    features: [
-      "Custom generative AI assistants and smart chatbots",
-      "Automated document and content processing",
-      "Intelligent recommendation engines",
-      "Semantic search and vector embeddings",
-      "Secure server-side API proxying and rate limiting"
-    ],
-    benefits: [
-      "Provide 24/7 intelligent instant customer support",
-      "Extract insights from unstructured data automatically",
-      "Gain competitive edge with cutting-edge AI capabilities"
-    ],
-    technologies: ["Gemini API", "OpenAI", "Node.js", "Vector DBs", "TypeScript"],
-    developmentProcess: [
-      { step: "01", title: "AI Assessment", desc: "Identifying key touchpoints where AI provides highest ROI." },
-      { step: "02", title: "Prompt & Model Tuning", desc: "Engineering deterministic and brand-safe prompts." },
-      { step: "03", title: "System Integration", desc: "Connecting model outputs to your business database." },
-      { step: "04", title: "Monitoring", desc: "Latency optimization and fallback error handling." }
-    ]
-  },
-  {
-    id: "automation-n8n",
-    slug: "automation-n8n",
-    title: "Automation & n8n",
-    description: "Automate repetitive business processes and reduce manual work.",
+    id: "ai-business-automation",
+    slug: "ai-business-automation",
+    category: "AI & Automation",
+    title: "AI & Business Automation Services",
+    subtitle: "Eliminate repetitive manual tasks across WhatsApp, email, sales, sheets, and internal workflows.",
+    description: "We automate repetitive business processes by connecting your communication channels, spreadsheets, CRMs, ERPs, payment systems, and AI assistants into reliable end-to-end workflows that save team hours and eliminate manual errors.",
+    businessProblem: "Teams lose hours every day replying to identical WhatsApp enquiries, copying leads into spreadsheets, generating invoices manually, chasing approvals, and updating inventory across disconnected tools.",
+    howItWorks: "We audit your manual process, map trigger → action → result rules using n8n, APIs, webhooks, and AI models, test edge cases with human-handover safeguards, and deploy monitored workflows integrated directly with your existing tools.",
     icon: "Workflow",
     featured: true,
-    order: 5,
+    order: 2,
+    deliveryTypes: [
+      "WhatsApp Business Automation",
+      "AI Customer Support",
+      "n8n Workflows",
+      "API & Webhook Pipelines",
+      "Document Processing",
+      "Custom AI Agents"
+    ],
     features: [
-      "Custom n8n workflow architecture & self-hosting",
-      "WhatsApp Business API event automation",
-      "CRM & Google Sheets instant synchronizations",
-      "Automated lead capture & instant email alerts",
-      "Webhooks & multi-app pipeline orchestration"
+      "Automated WhatsApp replies, catalogues, order confirmations, and payment reminders",
+      "24/7 AI chatbots for websites and WhatsApp with human-agent handover",
+      "End-to-end lead collection, qualification, assignment, and follow-up automation",
+      "Scheduled email workflows for onboarding, invoices, and reminders",
+      "Google Sheets, Excel, and database real-time synchronization",
+      "Approval workflows, purchase requests, and daily automated reports",
+      "OCR and AI-powered invoice/PDF data extraction",
+      "Bulk campaign automation built with consent and opt-out safeguards"
     ],
     benefits: [
-      "Save 20+ hours per week of repetitive manual data entry",
-      "Never lose a customer lead due to delayed responses",
-      "Eliminate human error in recurring operational tasks"
+      "Respond to customer enquiries consistently around the clock",
+      "Prevent lost leads through instant capture and scheduled follow-ups",
+      "Eliminate copy-paste errors across spreadsheets, CRM, and billing tools",
+      "Free your team to focus on sales, service, and business growth"
     ],
-    technologies: ["n8n", "WhatsApp API", "Webhooks", "Node.js", "REST APIs"],
+    technologies: ["n8n", "WhatsApp Business API", "Gemini API", "Webhooks", "REST APIs", "Google Sheets API", "Node.js"],
+    subServices: [
+      {
+        title: "1. WhatsApp Business Automation",
+        description: "End-to-end automated customer communication directly inside WhatsApp.",
+        features: ["Automated replies & product catalogue sharing", "Order confirmations, follow-ups & payment reminders", "Appointment confirmations & support automation", "Bulk campaigns with consent & opt-out mechanisms"]
+      },
+      {
+        title: "2. AI-Powered Customer Support",
+        description: "Intelligent support assistants that understand questions and escalate when needed.",
+        features: ["Website AI chatbots & WhatsApp AI assistants", "Automated FAQ responses & enquiry classification", "Lead qualification & 24/7 automated support", "Smooth human-agent handover"]
+      },
+      {
+        title: "3. Sales & Lead Generation Automation",
+        description: "Capture, organize, quote, and follow up with prospects automatically.",
+        features: ["Automated lead collection & assignment", "Follow-up scheduling & pipeline automation", "Automated quotation generation", "Lead status alerts & conversion tracking"]
+      },
+      {
+        title: "4. Email Automation",
+        description: "Reliable transactional and lifecycle email workflows without manual sending.",
+        features: ["Welcome & order confirmation emails", "Invoice delivery & payment reminders", "Customer follow-ups & marketing workflows", "Scheduled email campaigns"]
+      },
+      {
+        title: "5. Google Sheets & Excel Automation",
+        description: "Turn messy spreadsheets into automatically synced operational dashboards.",
+        features: ["Automatic data collection & updates", "Data cleaning, formatting & report generation", "Excel-to-database synchronization", "Google Forms integration & data processing"]
+      },
+      {
+        title: "6. Business Process Automation",
+        description: "Streamline internal tasks, approvals, records, and alerts across departments.",
+        features: ["Employee task assignment & approval workflows", "Purchase request & document generation", "Daily business reports & inventory alerts", "Automated record management"]
+      },
+      {
+        title: "7. Social Media Automation",
+        description: "Publish consistently and capture enquiries directly from social channels.",
+        features: ["Scheduled posts & publishing workflows", "Enquiry collection & lead capture", "Customer engagement workflows", "Automated social reporting"]
+      },
+      {
+        title: "8. AI Document Processing",
+        description: "Extract structured data from invoices, receipts, forms, and PDFs automatically.",
+        features: ["Invoice data extraction & PDF processing", "OCR-based data extraction", "Automatic document classification", "Data entry & report preparation"]
+      },
+      {
+        title: "9. Workflow Integration & API Automation",
+        description: "Connect isolated apps so every update flows accurately across your stack.",
+        features: ["CRM, ERP & third-party API integrations", "Payment gateway integrations", "Webhook-based automation", "Cross-platform data synchronization"]
+      },
+      {
+        title: "10. Custom AI Agents",
+        description: "Purpose-built AI assistants tailored to your data, SOPs, and internal workflows.",
+        features: ["Business, sales & customer service agents", "Internal knowledge assistants", "Data analysis assistants", "Controlled task execution workflows"]
+      }
+    ],
+    examples: [
+      {
+        title: "WhatsApp Lead-to-Sales Pipeline",
+        steps: [
+          "Customer sends a WhatsApp enquiry",
+          "AI understands the enquiry",
+          "Shares relevant products automatically",
+          "Collects customer details",
+          "Stores the lead in database / CRM",
+          "Notifies the sales team",
+          "Schedules automated follow-up"
+        ]
+      },
+      {
+        title: "Order-to-Inventory Sync",
+        steps: [
+          "Customer places an order",
+          "Order is recorded in system",
+          "Invoice is generated automatically",
+          "Payment status is tracked",
+          "Customer receives confirmation",
+          "Inventory stock is updated"
+        ]
+      },
+      {
+        title: "Purchase Request Approval Flow",
+        steps: [
+          "Employee submits a purchase request",
+          "Manager receives instant notification",
+          "Manager approves or rejects",
+          "Purchase order is generated",
+          "Procurement records are updated"
+        ]
+      }
+    ],
     developmentProcess: [
-      { step: "01", title: "Process Audit", desc: "Mapping current manual steps and bottleneck points." },
-      { step: "02", title: "Flow Design", desc: "Building triggers, conditionals, and error retry paths." },
-      { step: "03", title: "Deployment", desc: "Connecting webhooks and testing with live event simulations." },
-      { step: "04", title: "Telemetry", desc: "Setting up failure alert monitors for 99.9% uptime." }
+      { step: "01", title: "Understand", desc: "Mapping repetitive steps, channels, bottlenecks, and manual handoffs." },
+      { step: "02", title: "Plan", desc: "Designing trigger → condition → action flow diagrams and fallback paths." },
+      { step: "03", title: "Design", desc: "Structuring message templates, data schemas, and human-handover rules." },
+      { step: "04", title: "Develop", desc: "Building n8n pipelines, webhooks, API connectors, and AI agent logic." },
+      { step: "05", title: "Test & Deploy", desc: "Simulating real enquiries, verifying retries, and activating live workflows." },
+      { step: "06", title: "Support & Improve", desc: "Monitoring execution reliability and extending automation as you grow." }
+    ],
+    faq: [
+      {
+        question: "Can automation connect with my existing Google Sheets, CRM, or billing system?",
+        answer: "Yes. Using APIs, webhooks, and n8n, we integrate WhatsApp, email, Google Sheets, Excel, CRMs, ERPs, payment gateways, and custom databases."
+      },
+      {
+        question: "Do AI support assistants support human takeover?",
+        answer: "Yes. We design clear escalation paths so complex or sensitive enquiries hand over smoothly to your team with conversation context intact."
+      },
+      {
+        question: "Is bulk WhatsApp automation handled responsibly?",
+        answer: "Yes. Campaign workflows are built with proper opt-in consent records and opt-out controls."
+      }
     ]
   },
   {
-    id: "business-software",
-    slug: "business-software-solutions",
-    title: "Business Software Solutions",
-    description: "Custom software solutions designed to streamline business operations.",
+    id: "custom-software-development",
+    slug: "custom-software-development",
+    category: "Custom Software",
+    title: "Custom Software Development",
+    subtitle: "Not just ready-made software — systems built around how your business actually operates.",
+    description: "If you can describe your business process, we can help turn it into a custom software solution. From GST billing, PO management, and inventory tracking to complete ERP, CRM, HR, finance, and industry-specific platforms, we engineer software tailored to your exact workflows.",
+    businessProblem: "Generic off-the-shelf software forces businesses to compromise their processes, pay for unused features, and maintain disconnected spreadsheets alongside rigid tools.",
+    howItWorks: "We map your operational roles, approvals, documents, and reports, then engineer a centralized database-driven application available on web, desktop, mobile, or cloud with secure role-based access.",
     icon: "Cpu",
     featured: true,
-    order: 6,
+    order: 3,
+    deliveryTypes: [
+      "Web Applications",
+      "Desktop Software",
+      "Mobile Applications",
+      "Cloud Software",
+      "Internal Business Tools",
+      "Enterprise Systems",
+      "API-Based Systems",
+      "Database-Driven Platforms"
+    ],
     features: [
-      "Internal ERP and CRM portals",
-      "Invoice and billing generators",
-      "Client management and progress tracking",
-      "Data visualizer dashboards and report exports",
-      "Role-based staff permissions"
+      "Custom role-based permissions for owners, managers, and staff",
+      "Centralized real-time database replacing scattered Excel files",
+      "Automated PDF generation for invoices, quotes, POs, and salary slips",
+      "Approval workflows, audit trails, and automated notifications",
+      "Real-time operational dashboards and exportable business reports",
+      "Multi-branch and warehouse synchronization support",
+      "API integration with payment gateways, WhatsApp, and accounting tools"
     ],
     benefits: [
-      "Centralize company data in one secure hub",
-      "Empower your staff with software built specifically for your workflow"
+      "Own software built strictly around your workflow, not a generic template",
+      "Eliminate duplicate data entry across departments",
+      "Gain clear real-time visibility into sales, stock, purchases, and cash flow",
+      "Scale smoothly with new branches, users, and modules over time"
     ],
-    technologies: ["React", "Express", "Node.js", "Firestore", "Tailwind CSS"]
+    technologies: ["React", "TypeScript", "Node.js", "Express", "PostgreSQL", "MongoDB", "Firebase", "REST APIs"],
+    subServices: [
+      {
+        title: "1. Billing & Invoicing Software",
+        description: "Accurate GST billing, invoicing, quotation, and customer payment tracking.",
+        features: ["GST billing & tax invoices", "Quotations, receipts & credit/debit notes", "Payment tracking & outstanding reports", "PDF invoice downloads & sales reports"]
+      },
+      {
+        title: "2. Purchase Order (PO) Management",
+        description: "Structured procurement from requisition through goods receipt and supplier payments.",
+        features: ["Purchase requisitions & PO creation", "Supplier management & approval workflows", "Purchase tracking & goods received records", "Purchase history & supplier payments"]
+      },
+      {
+        title: "3. Inventory & Stock Management",
+        description: "Real-time visibility across products, SKUs, warehouses, and stock movements.",
+        features: ["Real-time stock & product management", "Warehouse management & stock transfers", "Low-stock alerts & barcode/QR integration", "Stock reports & purchase/sales sync"]
+      },
+      {
+        title: "4. Complete Business Management",
+        description: "Unified operational suite bringing every core function under one roof.",
+        features: ["Business dashboard & P&L reports", "Sales, purchase & inventory management", "Expense, employee, customer & supplier records", "Multi-branch management"]
+      },
+      {
+        title: "5. ERP Software",
+        description: "Enterprise resource planning connecting departments with centralized reporting.",
+        features: ["Finance, procurement & inventory", "Sales, HR & production management", "Department workflows & approvals", "Centralized executive reporting"]
+      },
+      {
+        title: "6. CRM Software",
+        description: "Organize customer relationships, lead pipelines, and team follow-ups.",
+        features: ["Customer database & lead management", "Sales pipeline & follow-up tracking", "Customer communication history", "Sales performance reports"]
+      },
+      {
+        title: "7. HR & Employee Management",
+        description: "Manage staff records, attendance, leave requests, and payroll cleanly.",
+        features: ["Employee records & shift scheduling", "Attendance & leave management", "Payroll management & salary slips", "Employee performance & HR reports"]
+      },
+      {
+        title: "8. Finance & Accounting Software",
+        description: "Monitor cash flow, receivables, payables, and budgets accurately.",
+        features: ["Income & expense tracking", "Cash flow, AR & AP management", "Budget management", "Financial & tax-related reports"]
+      },
+      {
+        title: "9. School & College Management",
+        description: "Streamline academics, admissions, attendance, fees, and parent communication.",
+        features: ["Student & admission management", "Attendance & examination management", "Fee management & receipts", "Parent portals & student reports"]
+      },
+      {
+        title: "10. Hospital & Healthcare Management",
+        description: "Coordinate patient care, scheduling, billing, and pharmacy stock.",
+        features: ["Patient registration & appointments", "Doctor schedules & medical records", "Billing & pharmacy inventory", "Clinical & operational reports"]
+      },
+      {
+        title: "11. Retail & POS Software",
+        description: "Fast counter billing, barcode scanning, loyalty, and multi-outlet sync.",
+        features: ["Quick counter billing & receipts", "Barcode & SKU lookup", "Daily cash & sales closing reports", "Stock sync with online store"]
+      },
+      {
+        title: "12. Transport & Logistics Software",
+        description: "Track shipments, fleet schedules, drivers, trips, and delivery status.",
+        features: ["Fleet & driver records", "Trip & dispatch tracking", "Delivery status & proof logs", "Freight billing & expense reports"]
+      },
+      {
+        title: "13. Real Estate Management Software",
+        description: "Manage property inventory, bookings, client enquiries, and payment schedules.",
+        features: ["Property & unit availability tracking", "Lead & site visit management", "Installment & booking schedules", "Document & broker records"]
+      },
+      {
+        title: "14. Project & Task Management",
+        description: "Keep teams aligned on deliverables, milestones, deadlines, and workload.",
+        features: ["Project boards & task assignment", "Milestone & deadline tracking", "Status approvals & team updates", "Progress & time reports"]
+      },
+      {
+        title: "15. Custom SaaS Platforms",
+        description: "Multi-tenant subscription products engineered from MVP to commercial scale.",
+        features: ["Tenant isolation & authentication", "Subscription & billing integration", "Admin analytics & user controls", "Scalable cloud API architecture"]
+      }
+    ],
+    developmentProcess: [
+      { step: "01", title: "Understand", desc: "Documenting your exact business workflows, roles, forms, and bottlenecks." },
+      { step: "02", title: "Plan", desc: "Architecting modules, database schema, security rules, and delivery milestones." },
+      { step: "03", title: "Design", desc: "Creating clear operational interfaces built for fast daily staff use." },
+      { step: "04", title: "Develop", desc: "Engineering modular frontend, APIs, reporting, PDFs, and integrations." },
+      { step: "05", title: "Test & Deploy", desc: "Validating calculations, permissions, backups, and deploying securely." },
+      { step: "06", title: "Support & Improve", desc: "Training staff, monitoring uptime, and adding modules as operations expand." }
+    ],
+    faq: [
+      {
+        question: "Can we start with one module like Billing and add Inventory or CRM later?",
+        answer: "Yes. We architect software modularly so you can launch your highest-priority module first and expand seamlessly into a complete business ecosystem."
+      },
+      {
+        question: "What platforms can our custom software run on?",
+        answer: "We deliver web applications, desktop software, mobile apps, cloud platforms, internal business tools, API-based systems, and database-driven platforms."
+      }
+    ]
+  },
+  {
+    id: "mobile-app-development",
+    slug: "mobile-app-development",
+    category: "Mobile Applications",
+    title: "Mobile Application Development",
+    subtitle: "Purpose-built Android, iOS, and cross-platform apps for customers and field teams.",
+    description: "We build responsive mobile applications and Progressive Web Apps that bring your storefront, booking engine, CRM, delivery operations, or employee tools directly into your users' pockets.",
+    businessProblem: "Field staff, delivery partners, and mobile-first customers struggle with desktop-oriented systems and miss time-sensitive updates, orders, and approvals.",
+    howItWorks: "We design intuitive touch-first screens backed by real-time cloud APIs, push notifications, offline-friendly patterns, and seamless synchronization with your web admin dashboard.",
+    icon: "Smartphone",
+    featured: true,
+    order: 4,
+    deliveryTypes: [
+      "Android Apps",
+      "iOS Apps",
+      "Cross-Platform Apps",
+      "Progressive Web Apps (PWA)",
+      "Admin Companion Apps"
+    ],
+    features: [
+      "Smooth touch-first mobile UI/UX optimized for one-hand use",
+      "Real-time cloud synchronization with web dashboards",
+      "Secure login, OTP/OAuth authentication, and role access",
+      "Order tracking, notifications, and live status updates",
+      "Camera, barcode/QR scanning, and document uploads",
+      "Payment gateway integration inside mobile flows"
+    ],
+    benefits: [
+      "Give customers convenient mobile ordering, booking, and tracking",
+      "Equip field sales and delivery staff with real-time operational tools",
+      "Keep owners connected to live sales and approvals anywhere"
+    ],
+    technologies: ["React Native", "TypeScript", "PWA", "Firebase", "Node.js", "REST APIs"],
+    subServices: [
+      { title: "Android & iOS Applications", description: "Consumer and business apps engineered for reliable performance across smartphones.", features: ["Native-feel navigation", "Push notifications", "Secure auth"] },
+      { title: "Cross-Platform Mobile Apps", description: "Single shared codebase targeting both Android and iOS efficiently.", features: ["Consistent UI", "Faster delivery", "Unified API integration"] },
+      { title: "Business & Field Operations Apps", description: "Mobile tools for site visits, attendance, inventory audits, and task updates.", features: ["Quick data entry", "QR/barcode scanning", "Instant cloud sync"] },
+      { title: "E-Commerce & Shopping Apps", description: "Mobile storefronts built for repeat browsing, fast checkout, and order tracking.", features: ["Catalog search", "Cart & UPI checkout", "Order alerts"] },
+      { title: "Customer Service & Booking Apps", description: "Appointment scheduling, service requests, and live status updates for clients.", features: ["Slot booking", "Reminders", "Support chat hooks"] },
+      { title: "Employee & Attendance Apps", description: "Self-service tools for shift schedules, leave requests, and payroll access.", features: ["Attendance check-in", "Leave approvals", "Payslip view"] },
+      { title: "Delivery & Tracking Apps", description: "Dispatch, route status, and proof-of-delivery capture for logistics teams.", features: ["Assigned order queue", "Status updates", "Customer alerts"] },
+      { title: "Admin Dashboard Companion Apps", description: "Compact mobile views for monitoring orders, leads, stock, and approvals.", features: ["Real-time summaries", "One-tap approvals", "Alert notifications"] },
+      { title: "Progressive Web Apps (PWA)", description: "Installable browser-based apps delivering fast app-like access without store friction.", features: ["Add to home screen", "Fast caching", "Cross-device reach"] }
+    ],
+    developmentProcess: [
+      { step: "01", title: "Understand", desc: "Identifying core mobile user journeys and field constraints." },
+      { step: "02", title: "Plan", desc: "Defining API contracts, offline states, and notification triggers." },
+      { step: "03", title: "Design", desc: "Crafting thumb-friendly screens and clean visual hierarchy." },
+      { step: "04", title: "Develop", desc: "Coding mobile UI, backend connections, auth, and device features." },
+      { step: "05", title: "Test & Deploy", desc: "Verifying across device sizes, performance tuning, and release." },
+      { step: "06", title: "Support & Improve", desc: "Iterative updates, compatibility maintenance, and enhancements." }
+    ]
+  },
+  {
+    id: "ai-intelligent-solutions",
+    slug: "ai-intelligent-solutions",
+    category: "AI Solutions",
+    title: "AI & Intelligent Solutions",
+    subtitle: "Practical AI integrations embedded safely into your real business tools and data.",
+    description: "We move beyond hype to implement practical AI systems — from business assistants and internal knowledge search to automated document extraction, smart recommendations, and AI-assisted data reporting.",
+    businessProblem: "Businesses sit on valuable documents, product catalogues, customer messages, and operational data that take hours of manual effort to search, summarize, or act upon.",
+    howItWorks: "We integrate reliable AI models via secure server-side APIs with structured validation, grounded business knowledge, and human review checkpoints so outputs stay accurate and brand-safe.",
+    icon: "Bot",
+    featured: true,
+    order: 5,
+    deliveryTypes: [
+      "AI Chatbots",
+      "Document Intelligence",
+      "Knowledge Assistants",
+      "Recommendation Systems",
+      "AI Analytics"
+    ],
+    features: [
+      "Secure server-side AI API integration (keys never exposed to browsers)",
+      "Structured JSON extraction from invoices, forms, and PDFs",
+      "Internal knowledge assistants grounded in company SOPs and catalogues",
+      "Smart enquiry classification and automated routing",
+      "Human-in-the-loop approval and escalation workflows",
+      "AI-assisted summarization and operational report drafting"
+    ],
+    benefits: [
+      "Cut hours spent manually reading, tagging, and summarizing documents",
+      "Give staff instant answers drawn from your internal knowledge",
+      "Deliver smarter search and tailored suggestions to customers"
+    ],
+    technologies: ["Gemini API", "OpenAI API", "Node.js", "TypeScript", "OCR Pipelines", "Structured Outputs"],
+    subServices: [
+      { title: "AI Assistants & Chatbots", description: "Brand-aligned assistants for websites, customer portals, and internal teams.", features: ["Context-aware replies", "Lead capture", "Agent handover"] },
+      { title: "Internal Knowledge Search", description: "Searchable AI assistants over policies, product specs, and SOP documents.", features: ["Grounded responses", "Citation-friendly answers", "Role-safe access"] },
+      { title: "AI Document Intelligence", description: "Extract structured line items, dates, and totals from bills, PDFs, and forms.", features: ["Invoice parsing", "OCR cleanup", "Database export"] },
+      { title: "Smart Recommendations", description: "Product, service, and content matching tuned to customer intent.", features: ["Catalogue matching", "Filter intelligence", "Cross-sell logic"] },
+      { title: "Automated Content Workflows", description: "Drafting structured product descriptions, responses, and summaries for review.", features: ["Consistent tone", "Approval step", "Multi-channel format"] },
+      { title: "Enquiry Classification & Routing", description: "Automatically tagging incoming messages by urgency, intent, and department.", features: ["Priority tagging", "Team routing", "CRM logging"] },
+      { title: "AI Business Data Insights", description: "Plain-language summaries over sales, inventory, and enquiry records.", features: ["Trend highlights", "Periodic briefings", "Anomaly flags"] },
+      { title: "Custom AI Feature Integration", description: "Embedding targeted AI capabilities directly inside existing web or software apps.", features: ["API proxy security", "Rate controls", "Error fallbacks"] }
+    ],
+    developmentProcess: [
+      { step: "01", title: "Understand", desc: "Evaluating high-impact AI use cases grounded in real data." },
+      { step: "02", title: "Plan", desc: "Defining accuracy boundaries, privacy controls, and fallback flows." },
+      { step: "03", title: "Design", desc: "Designing clear prompts, structured schemas, and review interfaces." },
+      { step: "04", title: "Develop", desc: "Building secure server-side AI pipelines integrated into your app." },
+      { step: "05", title: "Test & Deploy", desc: "Testing edge cases, hallucination guards, and latency behavior." },
+      { step: "06", title: "Support & Improve", desc: "Refining prompts and expanding capabilities based on real usage." }
+    ]
   },
   {
     id: "ui-ux-design",
-    slug: "ui-ux-creative-design",
-    title: "UI/UX & Creative Design",
-    description: "Beautiful, intuitive and conversion-focused digital experiences.",
+    slug: "ui-ux-digital-experience-design",
+    category: "Design",
+    title: "UI/UX & Digital Experience Design",
+    subtitle: "Clear, intuitive, conversion-focused interfaces built for both customers and internal teams.",
+    description: "Good design makes complex software feel effortless. We craft responsive UI/UX systems, customer journeys, dashboard layouts, and reusable component libraries that elevate usability across websites, stores, and enterprise applications.",
+    businessProblem: "Confusing layouts, cluttered dashboards, and inconsistent mobile screens frustrate customers, increase drop-offs, and slow down employee adoption.",
+    howItWorks: "We map user goals and screen hierarchies, establish clean typography and color systems, build interactive responsive prototypes, and translate designs directly into maintainable production components.",
     icon: "Palette",
     featured: true,
-    order: 7,
+    order: 6,
+    deliveryTypes: [
+      "Website UI/UX",
+      "Dashboard Design",
+      "Mobile App UI",
+      "Design Systems",
+      "Interactive Prototypes"
+    ],
     features: [
-      "User research and persona analysis",
-      "High-fidelity responsive UI mockups",
-      "Micro-interactions & animation design",
-      "Design systems, tokens, and component libraries"
+      "Information architecture and user-journey mapping",
+      "Responsive desktop, tablet, and mobile interface layouts",
+      "High-contrast, WCAG-accessible typography and color systems",
+      "Clean dashboard and data-table ergonomics for operational tools",
+      "Reusable component libraries aligned with production code",
+      "Subtle, purposeful micro-interactions respecting reduced motion"
     ],
     benefits: [
-      "Delight visitors with intuitive frictionless navigation",
-      "Maintain consistent brand aesthetics across every page"
+      "Reduce visitor confusion and improve enquiry or checkout completion",
+      "Make complex ERP, CRM, and billing software fast for staff to learn",
+      "Maintain consistent brand credibility across every page and screen"
     ],
-    technologies: ["Figma", "Design Systems", "Tailwind CSS", "Motion"]
+    technologies: ["Figma", "Design Systems", "Tailwind CSS", "Responsive Typography", "Accessibility"],
+    subServices: [
+      { title: "Website & Storefront UI/UX", description: "Conversion-focused layouts presenting products and services with clarity.", features: ["Clear hierarchy", "Mobile-first grids", "Trust-first structure"] },
+      { title: "SaaS & Admin Dashboard Design", description: "Scannable control panels, forms, filters, and operational tables.", features: ["Clean data density", "Fast navigation", "Action clarity"] },
+      { title: "Mobile App Interface Design", description: "Touch-friendly screens engineered for smooth smartphone ergonomics.", features: ["Thumb-zone actions", "Minimal friction", "Adaptive layouts"] },
+      { title: "Wireframing & Prototyping", description: "Validating page flows and core interactions before full engineering.", features: ["Flow clarity", "Early feedback", "Reduced rework"] },
+      { title: "Design Systems & Component Kits", description: "Reusable buttons, inputs, cards, spacing, and typography standards.", features: ["Visual consistency", "Faster iteration", "Maintainable tokens"] },
+      { title: "UX Audits & Redesigns", description: "Upgrading existing websites or tools to remove bottlenecks and modernize feel.", features: ["Usability review", "Mobile fixes", "Visual refresh"] }
+    ],
+    developmentProcess: [
+      { step: "01", title: "Understand", desc: "Reviewing user goals, brand positioning, and current friction points." },
+      { step: "02", title: "Plan", desc: "Structuring navigation, content hierarchy, and responsive breakpoints." },
+      { step: "03", title: "Design", desc: "Establishing visual language, typography, components, and key screens." },
+      { step: "04", title: "Develop", desc: "Translating designs faithfully into clean Tailwind and React components." },
+      { step: "05", title: "Test & Deploy", desc: "Checking contrast, touch targets, and responsiveness across viewports." },
+      { step: "06", title: "Support & Improve", desc: "Refining layouts as real user needs and features evolve." }
+    ]
   },
   {
-    id: "digital-marketing-support",
-    slug: "digital-marketing-support",
-    title: "Digital & Marketing Support",
-    description: "Technical and digital support to help your business grow online.",
-    icon: "TrendingUp",
+    id: "cloud-api-integration",
+    slug: "cloud-api-integration",
+    category: "Cloud & Integration",
+    title: "Cloud, API & Technology Integration",
+    subtitle: "Connect databases, payment gateways, third-party tools, and cloud hosting into one reliable stack.",
+    description: "Modern businesses depend on multiple tools working reliably together. We handle cloud deployment, database architecture, payment gateways, REST APIs, webhooks, security rules, and ongoing technical integration so your ecosystem stays fast, secure, and synchronized.",
+    businessProblem: "Fragmented apps, insecure deployments, broken webhooks, and unreliable manual exports cause downtime, lost orders, and inconsistent business data.",
+    howItWorks: "We architect clean API layers, hardened database rules, webhook verification, and automated cloud deployments so data flows safely and accurately between every connected platform.",
+    icon: "Cloud",
     featured: true,
-    order: 8,
+    order: 7,
+    deliveryTypes: [
+      "Cloud Hosting",
+      "API Development",
+      "Payment Gateways",
+      "Database Architecture",
+      "Third-Party Integrations"
+    ],
     features: [
-      "Technical SEO and site health audits",
-      "Google Tag Manager & Meta Pixel setup",
-      "Landing page conversion rate optimization (CRO)",
-      "Ongoing maintenance, security patches & uptime monitoring"
+      "Custom REST API and webhook engineering with validation",
+      "Payment gateway integration (Razorpay, UPI, Stripe) with verification",
+      "Cloud database modeling and hardened access security rules",
+      "Real-time synchronization across web apps, dashboards, and external tools",
+      "Production cloud deployment on Vercel, Firebase, and Node.js hosts",
+      "Error handling, monitoring, backups, and maintenance support"
     ],
     benefits: [
-      "Worry-free maintenance so you can focus on running your business",
-      "Accurate attribution tracking for your advertising campaigns"
+      "Keep orders, payments, inventory, and customer records in sync",
+      "Protect sensitive business and customer data with strict access controls",
+      "Depend on fast, reliable cloud infrastructure built to scale"
     ],
-    technologies: ["Google Analytics", "GTM", "Meta Pixel", "PageSpeed", "SEO"]
+    technologies: ["Firebase", "Node.js", "Express", "REST APIs", "Webhooks", "Vercel", "MongoDB", "Git / CI-CD"],
+    subServices: [
+      { title: "REST API Development", description: "Clean, validated backend APIs connecting frontends, mobile apps, and partners.", features: ["Input validation", "Auth middleware", "Structured errors"] },
+      { title: "Webhook & Event Pipelines", description: "Instant event-driven sync between payments, forms, orders, and alerts.", features: ["Signature verification", "Retry safety", "Real-time triggers"] },
+      { title: "Payment Gateway Integration", description: "Secure checkout, UPI, card, and subscription billing integration.", features: ["Razorpay & Stripe", "Payment status sync", "Receipt triggers"] },
+      { title: "CRM & ERP Integrations", description: "Bridging websites, stores, and operational systems without manual exports.", features: ["Bidirectional sync", "Lead routing", "Status updates"] },
+      { title: "Cloud Database Architecture", description: "Structured Firestore, MongoDB, and SQL schemas built for speed and integrity.", features: ["Data modeling", "Query efficiency", "Backup awareness"] },
+      { title: "Authentication & Security Rules", description: "Owner/admin/staff role controls and hardened data access policies.", features: ["Google OAuth & RBAC", "Server-side checks", "Safe data isolation"] },
+      { title: "Cloud Hosting & Deployment", description: "Smooth production deployments with SSL, custom domains, and CDN speed.", features: ["Vercel & Cloud hosts", "Domain & DNS setup", "Environment config"] },
+      { title: "Performance & SEO Optimization", description: "Speed audits, asset compression, structured metadata, and reliability tuning.", features: ["Core Web Vitals", "Image optimization", "Open Graph tags"] },
+      { title: "Ongoing Maintenance & Support", description: "Technical stewardship keeping your websites, APIs, and automations running smoothly.", features: ["Bug fixes", "Dependency updates", "Feature additions"] }
+    ],
+    developmentProcess: [
+      { step: "01", title: "Understand", desc: "Auditing existing platforms, APIs, hosting, and data flows." },
+      { step: "02", title: "Plan", desc: "Mapping integration architecture, auth boundaries, and error handling." },
+      { step: "03", title: "Design", desc: "Defining payload contracts, security rules, and retry strategies." },
+      { step: "04", title: "Develop", desc: "Building APIs, connectors, cloud config, and verification logic." },
+      { step: "05", title: "Test & Deploy", desc: "Verifying end-to-end data sync, webhooks, and security policies." },
+      { step: "06", title: "Support & Improve", desc: "Monitoring health and extending integrations as tools evolve." }
+    ]
   }
 ];
 
@@ -678,7 +1060,7 @@ export const defaultTestimonials: Testimonial[] = [
     id: "test-1",
     clientName: "Rahul Sharma",
     business: "TopFashion Founder",
-    testimonial: "Vishwa transformed our fashion brand into an elite digital store. Our mobile conversions spiked immediately, and the payment gateway integration with Razorpay has been bulletproof.",
+    testimonial: "Vishwam transformed our fashion brand into an elite digital store. Our mobile conversions spiked immediately, and the payment gateway integration with Razorpay has been bulletproof.",
     rating: 5,
     featured: true
   },

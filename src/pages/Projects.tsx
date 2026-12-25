@@ -1,141 +1,149 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Search, ArrowRight } from 'lucide-react';
 import { useProjects } from '../hooks/usePortfolioData';
-import { Project } from '../types';
 import { ProjectCard } from '../components/cards/ProjectCard';
-import { Sparkles } from 'lucide-react';
+import { Project } from '../types';
+
+const FILTER_TABS = [
+  'All',
+  'Websites',
+  'E-Commerce',
+  'Business Software',
+  'AI Applications',
+  'Automation Systems',
+  'Mobile Applications',
+];
+
+function matchesWorkFilter(project: Project, filter: string): boolean {
+  if (filter === 'All') return true;
+  const hay = `${project.category} ${project.subtitle || ''} ${project.shortDescription} ${project.description} ${(project.technologies || []).join(' ')}`.toLowerCase();
+
+  switch (filter) {
+    case 'E-Commerce':
+      return hay.includes('e-commerce') || hay.includes('ecommerce') || hay.includes('store') || hay.includes('fashion') || hay.includes('shopping');
+    case 'Websites':
+      return hay.includes('website') || hay.includes('rental') || hay.includes('design') || hay.includes('accesories') || hay.includes('accessories') || hay.includes('portfolio');
+    case 'Business Software':
+      return hay.includes('erp') || hay.includes('crm') || hay.includes('billing') || hay.includes('software') || hay.includes('inventory') || hay.includes('dashboard') || hay.includes('pos');
+    case 'AI Applications':
+      return hay.includes('ai') || hay.includes('chatbot') || hay.includes('gemini') || hay.includes('openai') || hay.includes('ocr');
+    case 'Automation Systems':
+      return hay.includes('automation') || hay.includes('n8n') || hay.includes('whatsapp') || hay.includes('workflow') || hay.includes('webhook');
+    case 'Mobile Applications':
+      return hay.includes('mobile') || hay.includes('android') || hay.includes('ios') || hay.includes('pwa') || hay.includes('react native');
+    default:
+      return true;
+  }
+}
 
 export const Projects: React.FC = () => {
-  const { projects } = useProjects();
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const { projects, loading } = useProjects();
+  const [selectedFilter, setSelectedFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const baseCategories = [
-    'All',
-    'E-Commerce',
-    'Fashion & Apparel',
-    'Women Accessories',
-    'Menswear',
-    'Car Rental'
-  ];
-
-  const matchesCategory = (p: Project, category: string): boolean => {
-    if (category === 'All') return true;
-    const cat = (p.category || '').toLowerCase();
-    if (cat === category.toLowerCase()) return true;
-
-    const sub = (p.subtitle || '').toLowerCase();
-    const desc = (p.description || '').toLowerCase();
-    const client = (p.clientType || '').toLowerCase();
-    const full = `${cat} ${sub} ${desc} ${client}`;
-
-    if (category === 'E-Commerce') {
-      return full.includes('commerce') || full.includes('store') || full.includes('shop');
-    }
-    if (category === 'Fashion & Apparel') {
-      return full.includes('fashion') || full.includes('cloth') || full.includes('saree') || full.includes('kurti') || full.includes('menswear') || full.includes('apparel');
-    }
-    if (category === 'Women Accessories') {
-      return full.includes('women') || full.includes('earring') || full.includes('necklace') || full.includes('bridal') || full.includes('accesori') || full.includes('accessory');
-    }
-    if (category === 'Menswear') {
-      return full.includes('menswear') || full.includes('mens wear') || full.includes("men's") || full.includes(' men ');
-    }
-    if (category === 'Car Rental') {
-      return full.includes('car') || full.includes('rental') || full.includes('automotive');
-    }
-    return full.includes(category.toLowerCase());
-  };
-
-  // Include any custom project categories (e.g. AI, Automation, Web Applications) not covered by baseCategories
-  const extraCategories = Array.from(
-    new Set<string>(
-      projects
-        .map(p => (p.category || '').trim())
-        .filter(cat =>
-          Boolean(cat) &&
-          !baseCategories.some(bc => bc.toLowerCase() === cat.toLowerCase()) &&
-          !baseCategories.some(bc => bc !== 'All' && matchesCategory({ category: cat } as Project, bc))
-        )
-    )
-  );
-  const categories = [...baseCategories, ...extraCategories];
-
-  const getCategoryCount = (category: string) => {
-    if (category === 'All') return projects.length;
-    return projects.filter(p => matchesCategory(p, category)).length;
-  };
-
-  const filteredProjects = selectedCategory === 'All'
-    ? projects
-    : projects.filter(p => matchesCategory(p, selectedCategory));
+  const filteredProjects = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return projects.filter((project) => {
+      if (!matchesWorkFilter(project, selectedFilter)) return false;
+      if (!q) return true;
+      return (
+        project.title.toLowerCase().includes(q) ||
+        project.category.toLowerCase().includes(q) ||
+        (project.shortDescription || '').toLowerCase().includes(q) ||
+        (project.technologies || []).some((t) => t.toLowerCase().includes(q))
+      );
+    });
+  }, [projects, selectedFilter, searchQuery]);
 
   return (
-    <div className="min-h-screen pt-32 pb-24">
+    <div className="min-h-screen pt-28 pb-24 bg-[#040711]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Header (Aligned with Reference Image) */}
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-semibold uppercase tracking-wider mb-4">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-            FEATURED PROJECTS
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight mb-4 font-['Outfit']">
-            REAL PROJECTS. <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">REAL IMPACT.</span>
+        <div className="max-w-3xl mb-12">
+          <p className="text-xs font-medium tracking-wider uppercase text-sky-400 mb-3">
+            Our Work
+          </p>
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-[1.1] text-balance font-['Outfit']">
+            Live Websites, Platforms & Digital Builds
           </h1>
-
-          <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
-            I build modern websites, web applications and digital solutions that help businesses grow. Clean design, powerful functionality and real-world impact — explore our production projects below.
+          <p className="mt-4 text-slate-400 text-base leading-relaxed">
+            Explore real-world websites and e-commerce platforms engineered and deployed by VP
+            Creations. New software, AI, and automation case studies added via the admin portal
+            appear here in real time.
           </p>
         </div>
 
-        {/* Category Filters */}
-        <div className="flex items-center justify-center flex-wrap gap-2 mb-12">
-          {categories.map((cat) => {
-            const active = selectedCategory === cat;
-            return (
+        {/* Filter Bar + Search */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10 pb-6 border-b border-slate-800/80">
+          <div className="flex flex-wrap gap-2">
+            {FILTER_TABS.map((tab) => (
               <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-xl text-xs md:text-sm font-semibold transition-all cursor-pointer ${
-                  active
-                    ? 'bg-cyan-500 text-slate-950 shadow-[0_0_15px_rgba(6,182,212,0.4)] scale-105 font-bold'
-                    : 'bg-slate-900/80 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800'
+                key={tab}
+                type="button"
+                onClick={() => setSelectedFilter(tab)}
+                className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer border whitespace-nowrap shrink-0 ${
+                  selectedFilter === tab
+                    ? 'bg-sky-400 text-slate-950 border-sky-400'
+                    : 'bg-[#080d1a] text-slate-300 border-slate-800 hover:border-slate-600 hover:text-white'
                 }`}
               >
-                <span className="flex items-center gap-2">
-                  <span>{cat}</span>
-                  <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-                    active ? 'bg-slate-950/80 text-cyan-300 font-bold' : 'bg-slate-800/80 text-slate-400'
-                  }`}>
-                    {getCategoryCount(cat)}
-                  </span>
-                </span>
+                {tab}
               </button>
-            );
-          })}
+            ))}
+          </div>
+
+          <div className="relative w-full lg:w-64 shrink-0">
+            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search projects..."
+              className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#080d1a] border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+            />
+          </div>
         </div>
 
-        {/* Projects Grid */}
-        {filteredProjects.length === 0 ? (
-          <div className="p-16 rounded-2xl bg-slate-900/40 border border-slate-800 text-center max-w-md mx-auto mb-20">
-            <p className="text-slate-400 font-mono text-sm">
-              No projects found under "{selectedCategory}".
+        {loading && projects.length === 0 ? (
+          <div className="py-20 text-center text-sm text-slate-400">
+            Loading projects...
+          </div>
+        ) : filteredProjects.length === 0 ? (
+          <div className="py-20 px-6 text-center rounded-2xl bg-[#080d1a] border border-slate-800/80 space-y-3">
+            <p className="text-base font-medium text-white">
+              No published projects in "{selectedFilter}" yet.
             </p>
-            <button
-              onClick={() => setSelectedCategory('All')}
-              className="mt-4 px-4 py-2 text-xs font-mono text-cyan-400 hover:underline cursor-pointer"
-            >
-              Reset to All Projects
-            </button>
+            <p className="text-sm text-slate-400 max-w-md mx-auto">
+              Switch back to All Projects to browse our live builds, or reach out to discuss a
+              custom solution in this category.
+            </p>
+            <div className="pt-2 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedFilter('All');
+                  setSearchQuery('');
+                }}
+                className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium cursor-pointer"
+              >
+                Show All Projects
+              </button>
+              <Link
+                to={`/contact?service=${encodeURIComponent(selectedFilter)}`}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-semibold"
+              >
+                Discuss a Project
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredProjects.map((project) => (
               <ProjectCard key={project.id} project={project} />
             ))}
           </div>
         )}
-
       </div>
     </div>
   );

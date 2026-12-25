@@ -14,6 +14,7 @@ import {
   Briefcase
 } from 'lucide-react';
 import { useSettings, useExperience, useProjects } from '../hooks/usePortfolioData';
+import { getPublicEmail } from '../lib/firebase';
 import { Button } from '../components/common/Button';
 
 export const Resume: React.FC = () => {
@@ -34,7 +35,7 @@ export const Resume: React.FC = () => {
           <div>
             <h1 className="text-2xl font-bold text-white font-['Outfit']">Official Curriculum Vitae</h1>
             <p className="text-xs text-slate-400 font-mono">
-              {settings.personName || 'Vishwa'} • {settings.profession || 'Full Stack Developer & AI Specialist'}
+              {settings.personName || 'Vishwam Kumar'} • {settings.profession || 'Full Stack Developer & AI Specialist'}
             </p>
           </div>
 
@@ -61,7 +62,7 @@ export const Resume: React.FC = () => {
           <div className="border-b border-slate-800 print:border-black pb-8 mb-8 flex flex-col md:flex-row justify-between md:items-end gap-6">
             <div>
               <h2 className="text-3xl sm:text-4xl font-black text-white print:text-black tracking-tight font-['Outfit'] uppercase">
-                {settings.personName || 'VISHWA'}
+                {settings.personName || 'VISHWAM KUMAR'}
               </h2>
               <p className="text-base sm:text-lg font-mono text-cyan-400 print:text-black font-semibold mt-1">
                 {settings.profession || 'Full Stack Developer | AI & Automation Specialist'}
@@ -78,7 +79,7 @@ export const Resume: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-cyan-400 print:text-black" />
-                <span>{settings.email}</span>
+                <span>{getPublicEmail(settings.email)}</span>
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-cyan-400 print:text-black" />

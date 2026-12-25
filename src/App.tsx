@@ -16,6 +16,9 @@ import { Skills } from './pages/Skills';
 import { Experience } from './pages/Experience';
 import { Resume } from './pages/Resume';
 import { Contact } from './pages/Contact';
+import { Automation } from './pages/Automation';
+import { SoftwareSolutions } from './pages/SoftwareSolutions';
+import { Industries } from './pages/Industries';
 
 // Admin Pages
 import { AdminLogin } from './pages/admin/AdminLogin';
@@ -146,6 +149,9 @@ export function App() {
               <Route path="/about" element={<About />} />
               <Route path="/services" element={<Services />} />
               <Route path="/services/:slug" element={<ServiceDetail />} />
+              <Route path="/automation" element={<Automation />} />
+              <Route path="/software-solutions" element={<SoftwareSolutions />} />
+              <Route path="/industries" element={<Industries />} />
               <Route path="/projects" element={<Projects />} />
               <Route path="/projects/:slug" element={<ProjectDetail />} />
               <Route path="/implementation" element={<Navigate to="/projects" replace />} />

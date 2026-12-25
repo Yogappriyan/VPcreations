@@ -5,33 +5,31 @@ import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../hooks/usePortfolioData';
 
 export const Navbar: React.FC = () => {
-  const [scrolled, setScrolled] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const { isAdmin } = useAuth();
   const { settings } = useSettings();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 16);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile menu on route change
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
   const navLinks = [
     { name: 'Home', path: '/' },
-    { name: 'About', path: '/about' },
+    { name: 'About Us', path: '/about' },
     { name: 'Services', path: '/services' },
-    { name: 'Projects', path: '/projects' },
-    { name: 'Skills', path: '/skills' },
-    { name: 'Experience', path: '/experience' },
-    { name: 'Contact', path: '/contact' },
+    { name: 'Automation', path: '/automation' },
+    { name: 'Software Solutions', path: '/software-solutions' },
+    { name: 'Industries', path: '/industries' },
+    { name: 'Our Work', path: '/projects' },
+    { name: 'Contact Us', path: '/contact' },
   ];
 
   const isActive = (path: string) => {
@@ -40,143 +38,131 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header 
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        scrolled 
-          ? 'bg-[#040711]/85 backdrop-blur-xl border-b border-cyan-500/15 py-3.5 shadow-2xl shadow-black/40' 
-          : 'bg-transparent py-5'
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
+        isScrolled
+          ? 'bg-[#040711]/95 backdrop-blur-xl border-b border-slate-800/80 py-3'
+          : 'bg-[#040711]/75 backdrop-blur-md border-b border-slate-800/40 py-4'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          
-          {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-cyan-500/30 group-hover:border-cyan-400/80 shadow-[0_0_15px_rgba(6,182,212,0.2)] transition-all">
-              <img 
-                src="/images/vpfinallogo.jpg" 
-                alt="VP Creations" 
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-tr from-cyan-500/20 to-transparent pointer-events-none"></div>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-extrabold text-lg tracking-wider text-white group-hover:text-cyan-300 transition-colors flex items-center gap-1.5 font-['Outfit']">
-                {settings.name || 'VP CREATIONS'}
-              </span>
-              <span className="text-[10px] font-mono tracking-widest text-cyan-400 uppercase -mt-1 font-semibold">
-                {settings.tagline || 'WE BUILD YOUR IDEAS'}
-              </span>
-            </div>
+        <div className="flex items-center justify-between gap-6">
+          {/* Brand Zone: Single crisp wordmark */}
+          <Link
+            to="/"
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-lg"
+          >
+            <img
+              src="/images/vp-logo.jpg"
+              alt={settings.name || 'VP Creations'}
+              referrerPolicy="no-referrer"
+              className="w-8 h-8 rounded-lg object-cover border border-slate-700/80"
+            />
+            <span className="font-bold text-lg tracking-tight text-white font-['Outfit']">
+              {settings.name || 'VP CREATIONS'}
+            </span>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 bg-slate-900/60 border border-slate-800/80 rounded-full px-4 py-1.5 backdrop-blur-md">
+          {/* Desktop Navigation: all 8 requested links, single-line */}
+          <nav className="hidden xl:flex items-center gap-5" aria-label="Main navigation">
             {navLinks.map((link) => {
               const active = isActive(link.path);
               return (
                 <Link
-                  key={link.name}
+                  key={link.path}
                   to={link.path}
-                  className={`relative px-3.5 py-1.5 text-sm font-medium transition-colors rounded-full ${
-                    active 
-                      ? 'text-cyan-300 font-semibold' 
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/50'
+                  className={`relative text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 py-1 ${
+                    active ? 'text-white' : 'text-slate-400 hover:text-white'
                   }`}
                 >
                   {link.name}
-                  {active && (
-                    <span className="absolute inset-0 rounded-full bg-cyan-500/10 border border-cyan-500/30 -z-10 shadow-[0_0_12px_rgba(6,182,212,0.2)]" />
-                  )}
+                  <span
+                    className={`absolute left-0 right-0 -bottom-0.5 h-px bg-sky-400 transition-opacity ${
+                      active ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
                 </Link>
               );
             })}
           </nav>
 
-          {/* Right Action / CTA */}
-          <div className="hidden lg:flex items-center gap-3">
+          {/* Action Zone */}
+          <div className="hidden xl:flex items-center gap-3 shrink-0">
             {isAdmin && (
-              <Link 
-                to="/admin" 
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-950/80 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-medium hover:bg-cyan-900/60 transition-colors"
-                title="Admin Dashboard"
+              <Link
+                to="/admin"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-sky-400 hover:text-sky-300 transition-colors whitespace-nowrap shrink-0"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
+                <ShieldCheck className="w-4 h-4" />
                 Admin
               </Link>
             )}
-
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-cyan-400 to-sky-400 hover:from-cyan-300 hover:to-sky-300 shadow-[0_0_20px_rgba(6,182,212,0.35)] hover:shadow-[0_0_25px_rgba(6,182,212,0.5)] transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-[13px] font-semibold text-slate-950 bg-sky-400 hover:bg-sky-300 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
             >
-              Let's Talk
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              <span>Start Your Project</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="flex lg:hidden items-center gap-2">
-            {isAdmin && (
-              <Link 
-                to="/admin" 
-                className="p-2 rounded-lg bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 text-xs"
-              >
-                <ShieldCheck className="w-4 h-4" />
-              </Link>
-            )}
-
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-slate-200 hover:text-white hover:border-cyan-500/50 transition-colors"
-              aria-label="Toggle Navigation Menu"
+          {/* Mobile / Tablet Toggle */}
+          <div className="flex items-center gap-3 xl:hidden shrink-0">
+            <Link
+              to="/contact"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-950 bg-sky-400 hover:bg-sky-300 transition-colors whitespace-nowrap shrink-0"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              Start Your Project
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 hover:text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
-
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Responsive Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-x-0 top-[65px] bg-[#050814]/95 backdrop-blur-2xl border-b border-cyan-500/20 px-6 py-6 shadow-2xl transition-all animate-in fade-in slide-in-from-top-4 duration-200">
-          <nav className="flex flex-col space-y-2">
+        <div className="xl:hidden border-t border-slate-800/80 bg-[#040711]/98 backdrop-blur-xl px-4 py-5 mt-3">
+          <nav className="max-w-7xl mx-auto flex flex-col gap-1" aria-label="Mobile navigation">
             {navLinks.map((link) => {
               const active = isActive(link.path);
               return (
                 <Link
-                  key={link.name}
+                  key={link.path}
                   to={link.path}
-                  className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-medium transition-colors ${
-                    active 
-                      ? 'bg-cyan-500/10 border border-cyan-500/30 text-cyan-300' 
-                      : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                  className={`px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    active
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-300 hover:bg-slate-900/60 hover:text-white'
                   }`}
                 >
-                  <span>{link.name}</span>
-                  {active && <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#06b6d4]"></span>}
+                  {link.name}
                 </Link>
               );
             })}
-
-            <div className="pt-4 mt-2 border-t border-slate-800 flex flex-col gap-3">
+            <div className="pt-4 mt-3 border-t border-slate-800 flex flex-col gap-2.5">
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className="px-3 py-2.5 rounded-lg text-sm font-medium text-sky-400 bg-slate-900/60 inline-flex items-center gap-2"
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                  Admin Dashboard
+                </Link>
+              )}
               <Link
                 to="/contact"
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-sky-400 shadow-[0_0_20px_rgba(6,182,212,0.4)]"
+                className="w-full py-3 rounded-lg text-sm font-semibold text-center text-slate-950 bg-sky-400 hover:bg-sky-300 transition-colors inline-flex items-center justify-center gap-2"
               >
-                Let's Talk
+                <span>Start Your Project</span>
                 <ArrowRight className="w-4 h-4" />
-              </Link>
-              
-              <Link
-                to="/admin/login"
-                className="w-full py-2.5 text-center text-xs font-mono text-slate-400 hover:text-cyan-400 transition-colors"
-              >
-                Admin Access
               </Link>
             </div>
           </nav>

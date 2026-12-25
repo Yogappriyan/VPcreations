@@ -57,7 +57,19 @@ import {
 } from './storage';
 
 export const ADMIN_EMAIL = 'vkalvaro1005@gmail.com';
+export const PUBLIC_CONTACT_EMAIL = 'contact@vpcreations.in';
 const MAX_IMAGE_CHARS = 400_000;
+
+/**
+ * Ensures the private owner/admin Gmail is never displayed on any public or portal page.
+ */
+export function getPublicEmail(email?: string | null): string {
+  const cleaned = (email || '').trim();
+  if (!cleaned || cleaned.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+    return PUBLIC_CONTACT_EMAIL;
+  }
+  return cleaned;
+}
 
 export interface FirebaseConfig {
   apiKey: string;
@@ -381,7 +393,7 @@ function ensureAdminAuthOrThrow() {
   const user = authInstance?.currentUser;
   if (!user || user.email?.toLowerCase() !== ADMIN_EMAIL) {
     throw new Error(
-      `Admin sign-in required. Please sign in with Google (${ADMIN_EMAIL}) so changes publish live to all users.`
+      'Admin sign-in required. Please sign in with the authorized owner Google account so changes publish live to all visitors.'
     );
   }
 }
@@ -468,16 +480,46 @@ function buildServiceFirestorePayload(service: Service) {
     id: cleanId,
     title: clampString(service.title, 200) || 'Service',
     slug: cleanSlug,
-    description: clampString(service.description, 5000),
+    description: clampString(service.description, 6000),
     icon: clampString(service.icon, 64) || 'Globe',
-    features: clampStringList(service.features, 30, 300),
-    benefits: clampStringList(service.benefits, 30, 300),
-    technologies: clampStringList(service.technologies, 30, 80),
+    features: clampStringList(service.features, 40, 300),
+    benefits: clampStringList(service.benefits, 40, 300),
+    technologies: clampStringList(service.technologies, 40, 80),
     featured: !!service.featured,
     order: typeof service.order === 'number' && !Number.isNaN(service.order)
       ? Math.min(10000, Math.max(0, Math.round(service.order)))
       : 1,
   };
+  if (service.category !== undefined) payload.category = clampString(service.category, 150);
+  if (service.subtitle !== undefined) payload.subtitle = clampString(service.subtitle, 300);
+  if (service.businessProblem !== undefined) payload.businessProblem = clampString(service.businessProblem, 3000);
+  if (service.howItWorks !== undefined) payload.howItWorks = clampString(service.howItWorks, 3000);
+  if (Array.isArray(service.deliveryTypes)) {
+    payload.deliveryTypes = clampStringList(service.deliveryTypes, 20, 120);
+  }
+  if (Array.isArray(service.subServices)) {
+    payload.subServices = service.subServices
+      .filter((item) => item && item.title?.trim())
+      .slice(0, 30)
+      .map((item) =>
+        sanitizeForFirestore({
+          title: clampString(item.title, 180),
+          description: clampString(item.description, 600),
+          features: clampStringList(item.features, 15, 200),
+        })
+      );
+  }
+  if (Array.isArray(service.examples)) {
+    payload.examples = service.examples
+      .filter((ex) => ex && ex.title?.trim())
+      .slice(0, 15)
+      .map((ex) =>
+        sanitizeForFirestore({
+          title: clampString(ex.title, 200),
+          steps: clampStringList(ex.steps, 12, 220),
+        })
+      );
+  }
   if (Array.isArray(service.developmentProcess)) {
     payload.developmentProcess = service.developmentProcess.slice(0, 20).map((step) =>
       sanitizeForFirestore({
@@ -595,8 +637,12 @@ function buildEnquiryCreatePayload(enquiry: Enquiry) {
     email: clampString(enquiry.email, 254),
     phone: clampString(enquiry.phone || 'Not provided', 40),
     businessName: clampString(enquiry.businessName || 'Independent', 200),
+    industry: enquiry.industry ? clampString(enquiry.industry, 150) : undefined,
     serviceRequired: clampString(enquiry.serviceRequired || 'Website Development', 200),
     budgetRange: clampString(enquiry.budgetRange || 'Custom Quote', 100),
+    preferredContactMethod: enquiry.preferredContactMethod
+      ? clampString(enquiry.preferredContactMethod, 60)
+      : undefined,
     message: clampString(enquiry.message, 5000) || 'Enquiry submitted',
     date: clampString(enquiry.date || new Date().toISOString(), 64),
     status: 'New' as const,
@@ -735,7 +781,7 @@ export const DataService = {
       return { success: false, message: 'Firebase is not configured yet.' };
     }
     if (!isAuthorizedAdminSession()) {
-      return { success: false, message: `Please sign in with Google (${ADMIN_EMAIL}) first.` };
+      return { success: false, message: 'Please sign in with the authorized owner Google account first.' };
     }
     if (autoSeedPromise && !force) {
       return autoSeedPromise;
@@ -860,7 +906,7 @@ export const DataService = {
         const snap = await getDoc(doc(firestoreInstance, 'settings', 'general'));
         if (snap.exists()) {
           const remote = normalizeDocData<WebsiteSettings & { updatedAt?: string }>(snap.data(), 'general');
-          const merged = { ...defaultSettings, ...remote };
+          const merged = { ...defaultSettings, ...remote, email: getPublicEmail(remote.email) };
           await writeCache(LOCAL_KEYS.settings, merged);
           return merged;
         }
@@ -869,7 +915,7 @@ export const DataService = {
       }
     }
     const local = await readCache<WebsiteSettings>(LOCAL_KEYS.settings, defaultSettings);
-    return { ...defaultSettings, ...local };
+    return { ...defaultSettings, ...local, email: getPublicEmail(local.email) };
   },
 
   subscribeSettings(onUpdate: (settings: WebsiteSettings) => void): Unsubscribe {
@@ -880,7 +926,7 @@ export const DataService = {
       (snap) => {
         if (snap.exists()) {
           const remote = normalizeDocData<WebsiteSettings>(snap.data(), 'general');
-          const merged = { ...defaultSettings, ...remote };
+          const merged = { ...defaultSettings, ...remote, email: getPublicEmail(remote.email) };
           void writeCache(LOCAL_KEYS.settings, merged);
           onUpdate(merged);
         }
@@ -1218,6 +1264,42 @@ export const DataService = {
     const list = await readCache<Service[]>(LOCAL_KEYS.services, []);
     await writeCache(LOCAL_KEYS.services, list.filter((s) => s.id !== id && s.slug !== id));
     emitDataSync('services');
+  },
+
+  async syncMissingDefaultServices(): Promise<{ added: number; message: string }> {
+    ensureAdminAuthOrThrow();
+    const meta = await readRemoteDeletedMeta();
+    const deletedSet = new Set<string>(meta.deletedServiceIds);
+    let added = 0;
+
+    if (firestoreInstance) {
+      try {
+        const existingSnap = await getDocs(collection(firestoreInstance, 'services'));
+        const existingIds = new Set(existingSnap.docs.map((d) => d.id));
+        const existingSlugs = new Set(
+          existingSnap.docs.map((d) => String(d.data()?.slug || '')).filter(Boolean)
+        );
+        for (const s of defaultServices) {
+          if (deletedSet.has(s.id) || deletedSet.has(s.slug)) continue;
+          if (!existingIds.has(s.id) && !existingSlugs.has(s.slug)) {
+            const { cleanId, payload } = buildServiceFirestorePayload(s);
+            await upsertFirestoreDoc('services', cleanId, payload);
+            added += 1;
+          }
+        }
+        await writeDeletedMeta({ ...meta, seeded: true });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, 'services');
+      }
+    }
+
+    emitDataSync('services');
+    return {
+      added,
+      message: added > 0
+        ? `Added ${added} new service ${added === 1 ? 'category' : 'categories'} to the live catalog.`
+        : 'All default service categories are already in your live catalog.'
+    };
   },
 
   // SKILLS

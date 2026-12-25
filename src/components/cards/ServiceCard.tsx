@@ -1,79 +1,75 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  ArrowRight, 
-  Globe, 
-  Smartphone, 
-  ShoppingBag, 
-  Bot, 
-  Workflow, 
-  Cpu, 
-  Palette, 
-  TrendingUp,
-  CheckCircle2
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Service } from '../../types';
+import { getServiceIcon } from '../../lib/serviceIcons';
 
 interface ServiceCardProps {
   service: Service;
+  index?: number;
 }
 
-const iconMap: Record<string, React.ReactNode> = {
-  Globe: <Globe className="w-6 h-6 text-cyan-400" />,
-  Smartphone: <Smartphone className="w-6 h-6 text-sky-400" />,
-  ShoppingBag: <ShoppingBag className="w-6 h-6 text-blue-400" />,
-  Bot: <Bot className="w-6 h-6 text-cyan-400" />,
-  Workflow: <Workflow className="w-6 h-6 text-teal-400" />,
-  Cpu: <Cpu className="w-6 h-6 text-indigo-400" />,
-  Palette: <Palette className="w-6 h-6 text-sky-400" />,
-  TrendingUp: <TrendingUp className="w-6 h-6 text-emerald-400" />
-};
-
-export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
-  const icon = iconMap[service.icon] || <Globe className="w-6 h-6 text-cyan-400" />;
+export const ServiceCard: React.FC<ServiceCardProps> = ({ service, index }) => {
+  const IconComponent = getServiceIcon(service.icon);
+  const subCount = service.subServices?.length || 0;
+  const previewFeatures =
+    service.subServices && service.subServices.length > 0
+      ? service.subServices.slice(0, 3).map((s) => s.title.replace(/^\d+\.\s*/, ''))
+      : (service.features || []).slice(0, 3);
 
   return (
-    <div className="group relative flex flex-col justify-between p-7 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-cyan-500/40 backdrop-blur-md transition-all duration-300 hover:shadow-2xl hover:shadow-cyan-950/40 hover:-translate-y-1 text-center">
-      {/* Background glow hover */}
-      <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/5 rounded-full blur-2xl group-hover:bg-cyan-500/10 transition-colors pointer-events-none"></div>
-
-      <div className="flex flex-col items-center">
-        {/* Icon & Title */}
-        <div className="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center mb-5 mx-auto group-hover:border-cyan-500/40 group-hover:shadow-[0_0_20px_rgba(6,182,212,0.2)] transition-all">
-          {icon}
+    <Link
+      to={`/services/${service.slug}`}
+      className="group p-6 sm:p-7 rounded-2xl bg-[#080d1a] border border-slate-800/80 hover:border-sky-500/40 transition-all duration-200 flex flex-col h-full justify-between"
+    >
+      <div>
+        <div className="flex items-start justify-between gap-4 mb-5">
+          <div className="w-11 h-11 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-sky-400 group-hover:border-sky-500/40 transition-colors shrink-0">
+            <IconComponent className="w-5 h-5" />
+          </div>
+          <div className="text-right text-xs text-slate-500 tabular-nums">
+            {index !== undefined && (
+              <span className="font-mono text-slate-400">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+            )}
+            {service.category && (
+              <span className="block text-[12px] text-slate-400 mt-0.5">
+                {service.category}
+              </span>
+            )}
+          </div>
         </div>
 
-        <h3 className="text-xl font-bold text-white group-hover:text-cyan-300 transition-colors mb-3 text-center">
+        <h3 className="text-lg sm:text-xl font-semibold text-white mb-2.5 group-hover:text-sky-300 transition-colors font-['Outfit'] leading-snug">
           {service.title}
         </h3>
 
-        <p className="text-sm text-slate-400 leading-relaxed mb-6 text-center">
-          {service.description}
+        <p className="text-slate-400 text-sm leading-relaxed mb-5 line-clamp-3">
+          {service.subtitle || service.description}
         </p>
 
-        {/* Feature snippet bullets */}
-        {Array.isArray(service.features) && service.features.length > 0 && (
-          <ul className="space-y-2 mb-6 w-full max-w-xs mx-auto text-left">
-            {service.features.slice(0, 3).map((feat, idx) => (
-              <li key={idx} className="flex items-start gap-2 text-xs text-slate-300">
-                <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
-                <span className="line-clamp-1">{feat}</span>
+        {previewFeatures.length > 0 && (
+          <ul className="space-y-1.5 text-xs text-slate-300 mb-6 border-t border-slate-800/70 pt-4">
+            {previewFeatures.map((item, i) => (
+              <li key={i} className="flex items-start gap-2">
+                <span className="text-sky-400 mt-0.5" aria-hidden="true">·</span>
+                <span className="leading-snug">{item}</span>
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      {/* Learn More link */}
-      <div className="pt-4 border-t border-slate-800/80 flex justify-center">
-        <Link
-          to={`/services/${service.slug}`}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-400 group-hover:text-cyan-300 transition-colors"
-        >
-          Learn More
-          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-        </Link>
+      <div className="flex items-center justify-between gap-3 pt-4 border-t border-slate-800/70 text-xs font-medium">
+        <span className="text-slate-500 tabular-nums">
+          {subCount > 0 ? `${subCount} solutions` : `${service.features?.length || 0} deliverables`}
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-sky-400 group-hover:text-sky-300 transition-colors whitespace-nowrap shrink-0">
+          <span>Explore Service</span>
+          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+        </span>
       </div>
-    </div>
+    </Link>
   );
 };

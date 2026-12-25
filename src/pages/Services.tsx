@@ -1,71 +1,124 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, MessageCircle } from 'lucide-react';
-import { useServices, useSettings } from '../hooks/usePortfolioData';
-import { SectionHeader } from '../components/common/SectionHeader';
+import { ArrowRight } from 'lucide-react';
+import { useServices } from '../hooks/usePortfolioData';
 import { ServiceCard } from '../components/cards/ServiceCard';
-import { Button } from '../components/common/Button';
-import { sanitizeWhatsappNumber } from '../lib/utils';
+import { SectionHeader } from '../components/common/SectionHeader';
 
 export const Services: React.FC = () => {
-  const { services } = useServices();
-  const { settings } = useSettings();
+  const { services, loading } = useServices();
+  const [selectedCategory, setSelectedCategory] = useState('All');
 
-  const whatsappUrl = `https://wa.me/${sanitizeWhatsappNumber(settings.whatsappNumber)}?text=${encodeURIComponent(
-    `Hi ${settings.personName || 'Vishwam'}, I would like to consult about your services at ${settings.name || 'VP Creations'}.`
-  )}`;
+  const categories = useMemo(() => {
+    const unique = Array.from(
+      new Set(services.map((s) => s.category).filter(Boolean) as string[])
+    );
+    return ['All', ...unique];
+  }, [services]);
+
+  const filteredServices = useMemo(() => {
+    if (selectedCategory === 'All') return services;
+    return services.filter((s) => s.category === selectedCategory);
+  }, [services, selectedCategory]);
 
   return (
-    <div className="min-h-screen pt-32 pb-24">
+    <div className="min-h-screen pt-28 pb-24 bg-[#040711]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Header */}
-        <SectionHeader
-          label="SERVICES & CAPABILITIES"
-          title="WHAT WE"
-          highlight="BUILD"
-          description="Tailored digital engineering and development services designed to elevate your company, streamline sales, and automate tedious workflows."
-        />
-
-        {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-20">
-          {services.map((service) => (
-            <ServiceCard key={service.id} service={service} />
-          ))}
+        <div className="max-w-3xl mb-12">
+          <p className="text-xs font-medium tracking-wider uppercase text-sky-400 mb-3">
+            Our Services
+          </p>
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-[1.1] text-balance font-['Outfit']">
+            From Websites to Complete Digital Business Systems
+          </h1>
+          <p className="mt-5 text-slate-400 text-base leading-relaxed">
+            Explore our end-to-end capabilities spanning web and e-commerce platforms, AI and
+            business automation, custom software, mobile applications, UX design, and cloud
+            integrations.
+          </p>
         </div>
 
-        {/* Consultation Callout */}
-        <div className="p-8 md:p-12 rounded-3xl bg-gradient-to-r from-slate-900 via-slate-900/90 to-cyan-950/40 border border-cyan-500/20 backdrop-blur-xl flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium tracking-widest uppercase bg-cyan-950/80 border border-cyan-500/30 text-cyan-300">
-              <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-              Need a Custom Solution?
+        {/* Dedicated Showcase Links */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
+          <Link
+            to="/automation"
+            className="p-5 rounded-xl bg-[#080d1a] border border-slate-800/80 hover:border-sky-500/40 flex items-center justify-between gap-4 transition-colors"
+          >
+            <div>
+              <p className="text-xs text-sky-400 font-medium mb-0.5">Featured Hub</p>
+              <p className="text-base font-semibold text-white font-['Outfit']">
+                AI & Business Automation Workflows
+              </p>
             </div>
-            <h3 className="text-2xl md:text-3xl font-black text-white font-['Outfit']">
-              Not sure which service fits your roadmap?
-            </h3>
-            <p className="text-slate-300 text-sm md:text-base leading-relaxed">
-              Let's hop on a brief consultation call. We can analyze your current setup, discuss technical feasibility, and map out an implementation plan.
-            </p>
-          </div>
+            <ArrowRight className="w-4 h-4 text-sky-400 shrink-0" />
+          </Link>
 
-          <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
-            <Button to="/contact" variant="primary" size="lg">
-              Book a Free Call
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 hover:bg-emerald-900/60 transition-all"
-            >
-              <MessageCircle className="w-4 h-4" />
-              WhatsApp Direct
-            </a>
-          </div>
+          <Link
+            to="/software-solutions"
+            className="p-5 rounded-xl bg-[#080d1a] border border-slate-800/80 hover:border-sky-500/40 flex items-center justify-between gap-4 transition-colors"
+          >
+            <div>
+              <p className="text-xs text-sky-400 font-medium mb-0.5">Featured Hub</p>
+              <p className="text-base font-semibold text-white font-['Outfit']">
+                ERP, CRM, Billing & Software Ecosystem
+              </p>
+            </div>
+            <ArrowRight className="w-4 h-4 text-sky-400 shrink-0" />
+          </Link>
         </div>
 
+        {/* Interactive Category Filter */}
+        {categories.length > 2 && (
+          <div className="flex flex-wrap gap-2 mb-10">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer border whitespace-nowrap shrink-0 ${
+                  selectedCategory === cat
+                    ? 'bg-sky-400 text-slate-950 border-sky-400'
+                    : 'bg-[#080d1a] text-slate-300 border-slate-800 hover:border-slate-600 hover:text-white'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {loading && services.length === 0 ? (
+          <div className="py-20 text-center text-sm text-slate-400">
+            Loading services catalog...
+          </div>
+        ) : filteredServices.length === 0 ? (
+          <div className="py-20 text-center rounded-2xl bg-[#080d1a] border border-slate-800/80">
+            <p className="text-slate-400 text-sm">No services match this category yet.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredServices.map((service, idx) => (
+              <ServiceCard key={service.id} service={service} index={idx} />
+            ))}
+          </div>
+        )}
+
+        <div className="mt-20 p-8 sm:p-12 rounded-2xl bg-[#080d1a] border border-slate-800/80 text-center">
+          <SectionHeader
+            badge="Need Guidance?"
+            title="Not Sure Where to Start?"
+            subtitle="Share your business goals and current bottlenecks. We will help prioritize the right combination of website, software, and automation."
+            align="center"
+            className="mb-8"
+          />
+          <Link
+            to="/contact"
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-semibold text-sm transition-colors"
+          >
+            <span>Book a Consultation</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
     </div>
   );

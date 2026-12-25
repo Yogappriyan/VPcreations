@@ -13,7 +13,7 @@ interface AuthContextType {
   user: User | null;
   isAdmin: boolean;
   loading: boolean;
-  loginWithGoogle: () => Promise<{ success: boolean; error?: string }>;
+  loginWithGoogle: () => Promise<{ success: boolean; error?: string; errorCode?: string }>;
   login: (email: string, pass: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   authMode: 'firebase' | 'demo';
@@ -28,6 +28,46 @@ const AuthContext = createContext<AuthContextType>({
   logout: async () => {},
   authMode: 'firebase'
 });
+
+function formatAuthError(err: any): { error: string; errorCode?: string } {
+  const code = err?.code || '';
+  const hostname = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+
+  if (code === 'auth/unauthorized-domain') {
+    return {
+      errorCode: code,
+      error: `This domain ("${hostname}") is not yet authorized in Firebase Authentication. Add it under Firebase Console → Authentication → Settings → Authorized domains, then try again.`
+    };
+  }
+  if (code === 'auth/popup-closed-by-user') {
+    return {
+      errorCode: code,
+      error: 'Sign-in popup was closed before completing authentication.'
+    };
+  }
+  if (code === 'auth/cancelled-popup-request') {
+    return {
+      errorCode: code,
+      error: 'Sign-in request was cancelled. Please try again.'
+    };
+  }
+  if (code === 'auth/popup-blocked') {
+    return {
+      errorCode: code,
+      error: 'Popup was blocked by your browser. Please allow popups for this site and try again.'
+    };
+  }
+  if (code === 'auth/network-request-failed') {
+    return {
+      errorCode: code,
+      error: 'Network error during authentication. Please check your connection and try again.'
+    };
+  }
+  return {
+    errorCode: code || undefined,
+    error: err?.message || 'Authentication failed. Please try again.'
+  };
+}
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const firebaseActive = !!(auth && isFirebaseConfigured());
@@ -77,9 +117,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  const loginWithGoogle = async (): Promise<{ success: boolean; error?: string }> => {
+  const loginWithGoogle = async (): Promise<{ success: boolean; error?: string; errorCode?: string }> => {
     if (!auth || !isFirebaseConfigured()) {
-      return { success: false, error: 'Firebase authentication is not initialized.' };
+      return { success: false, error: 'Authentication service is not initialized.' };
     }
 
     try {
@@ -94,7 +134,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsAdmin(false);
         return {
           success: false,
-          error: `Access denied for "${credential.user.email || 'unknown'}". Please sign in with ${ADMIN_EMAIL}.`
+          error: 'Access denied. This Google account is not authorized to manage this website.'
         };
       }
 
@@ -102,13 +142,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsAdmin(true);
       return { success: true };
     } catch (err: any) {
-      if (err?.code === 'auth/popup-closed-by-user') {
-        return { success: false, error: 'Sign-in popup was closed before completing authentication.' };
-      }
-      if (err?.code === 'auth/cancelled-popup-request') {
-        return { success: false, error: 'Sign-in request was cancelled. Please try again.' };
-      }
-      return { success: false, error: err?.message || 'Google Sign-In failed. Please try again.' };
+      return { success: false, ...formatAuthError(err) };
     }
   };
 
@@ -118,13 +152,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const userCredential = await signInWithEmailAndPassword(auth, email, pass);
         if (userCredential.user.email?.toLowerCase() !== ADMIN_EMAIL) {
           await fbSignOut(auth);
-          return { success: false, error: `Access denied. Only ${ADMIN_EMAIL} is authorized.` };
+          return { success: false, error: 'Access denied. This account is not authorized.' };
         }
         setUser(userCredential.user);
         setIsAdmin(true);
         return { success: true };
       } catch (err: any) {
-        return { success: false, error: err?.message || 'Use Google Sign-In with your authorized owner account.' };
+        return { success: false, error: formatAuthError(err).error };
       }
     }
 
@@ -139,7 +173,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return {
       success: false,
-      error: `Invalid credentials. Use '${ADMIN_EMAIL}'.`
+      error: 'Invalid credentials. Please verify your email and password.'
     };
   };
 

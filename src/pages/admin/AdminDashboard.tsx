@@ -23,8 +23,12 @@ import {
   Mail,
   Send,
   Sparkles,
-  LayoutDashboard
+  LayoutDashboard,
+  ArrowUp,
+  ArrowDown,
+  Copy
 } from 'lucide-react';
+import { getServiceIcon } from '../../lib/serviceIcons';
 import { useAuth } from '../../context/AuthContext';
 import { 
   useProjects, 
@@ -206,7 +210,7 @@ export const AdminDashboard: React.FC = () => {
                 <span className={`w-2 h-2 rounded-full ${isConnectedToFirebase ? 'bg-emerald-400 shadow-[0_0_8px_#10b981]' : 'bg-amber-400'}`}></span>
                 <span className={isConnectedToFirebase ? 'text-emerald-400' : 'text-amber-400'}>
                   {isConnectedToFirebase
-                    ? `Live Cloud Sync (${user?.email || 'Firestore'})`
+                    ? 'Live Cloud Sync Active'
                     : 'Local Persistence (Ready for Cloud)'}
                 </span>
               </div>
@@ -493,36 +497,180 @@ export const AdminDashboard: React.FC = () => {
         {/* 3. SERVICES TAB */}
         {activeTab === 'services' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-xl font-bold text-white font-['Outfit']">Services & Capabilities</h3>
-                <p className="text-xs font-mono text-slate-400 mt-0.5">
-                  Manage services offered by VP Creations.
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Every edit, addition, reorder, or deletion broadcasts live to all visitors via Cloud Firestore.
                 </p>
               </div>
-              <button
-                onClick={() => { setEditingService(null); setServiceModalOpen(true); }}
-                className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold font-mono flex items-center gap-1.5 shadow-[0_0_15px_rgba(6,182,212,0.3)] transition-all cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                Add Service
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const res = await DataService.syncMissingDefaultServices();
+                      showToast(res.message);
+                      refetchServices();
+                    } catch (err: any) {
+                      showToast(`Error: ${err?.message || 'Failed to sync catalog.'}`);
+                    }
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5 text-sky-400" />
+                  Sync Full Catalog
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setEditingService(null); setServiceModalOpen(true); }}
+                  className="px-4 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add Service
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {services.map((srv) => (
-                <div key={srv.id} className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-mono text-cyan-400">Order: {srv.order}</span>
+              {services.map((srv, idx) => {
+                const IconComp = getServiceIcon(srv.icon);
+                const handleMove = async (direction: -1 | 1) => {
+                  const targetIdx = idx + direction;
+                  if (targetIdx < 0 || targetIdx >= services.length) return;
+                  const neighbor = services[targetIdx];
+                  try {
+                    const currentOrder = srv.order ?? idx + 1;
+                    const neighborOrder = neighbor.order ?? targetIdx + 1;
+                    await saveService({ ...srv, order: neighborOrder === currentOrder ? targetIdx + 1 : neighborOrder });
+                    await saveService({ ...neighbor, order: neighborOrder === currentOrder ? idx + 1 : currentOrder });
+                    showToast(`Reordered "${srv.title}".`);
+                  } catch (err: any) {
+                    showToast(`Error: ${err?.message || 'Reorder failed.'}`);
+                  }
+                };
+
+                const handleDuplicate = async () => {
+                  const suffix = Date.now().toString().slice(-4);
+                  const copy: Service = {
+                    ...srv,
+                    id: `serv-${Date.now()}`,
+                    title: `${srv.title} (Copy)`,
+                    slug: `${srv.slug}-copy-${suffix}`,
+                    order: services.length + 1,
+                    createdAt: new Date().toISOString()
+                  };
+                  try {
+                    await saveService(copy);
+                    showToast(`Duplicated "${srv.title}".`);
+                  } catch (err: any) {
+                    showToast(`Error: ${err?.message || 'Duplicate failed.'}`);
+                  }
+                };
+
+                const handleToggleFeatured = async () => {
+                  try {
+                    await saveService({ ...srv, featured: !srv.featured });
+                    showToast(
+                      !srv.featured ? `"${srv.title}" marked featured.` : `"${srv.title}" removed from featured.`
+                    );
+                  } catch (err: any) {
+                    showToast(`Error: ${err?.message || 'Update failed.'}`);
+                  }
+                };
+
+                return (
+                  <div
+                    key={srv.id}
+                    className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col justify-between gap-4"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2 mb-3">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-center text-sky-400 shrink-0">
+                            <IconComp className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <span className="text-[11px] font-mono text-sky-400 block tabular-nums">
+                              #{srv.order ?? idx + 1}
+                            </span>
+                            {srv.category && (
+                              <span className="text-[11px] text-slate-400 block">{srv.category}</span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={handleToggleFeatured}
+                            className={`p-1.5 rounded border cursor-pointer transition-colors ${
+                              srv.featured
+                                ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+                                : 'bg-slate-950 border-slate-800 text-slate-500 hover:text-slate-300'
+                            }`}
+                            title={srv.featured ? 'Remove Featured' : 'Mark Featured'}
+                          >
+                            <Star className={`w-3.5 h-3.5 ${srv.featured ? 'fill-amber-300' : ''}`} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleMove(-1)}
+                            disabled={idx === 0}
+                            className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 cursor-pointer"
+                            title="Move Up"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleMove(1)}
+                            disabled={idx === services.length - 1}
+                            className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 cursor-pointer"
+                            title="Move Down"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <h4 className="text-base font-bold text-white mb-1.5">{srv.title}</h4>
+                      <p className="text-xs text-slate-400 line-clamp-2 mb-3">
+                        {srv.subtitle || srv.description}
+                      </p>
+                      <p className="text-[11px] font-mono text-slate-500 tabular-nums">
+                        {srv.subServices?.length || 0} modules · {srv.features?.length || 0} deliverables · {srv.examples?.length || 0} flows
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+                      <Link
+                        to={`/services/${srv.slug}`}
+                        target="_blank"
+                        className="text-xs font-mono text-sky-400 hover:underline flex items-center gap-1"
+                      >
+                        <Eye className="w-3 h-3" /> View Page
+                      </Link>
+
                       <div className="flex items-center gap-1.5">
                         <button
+                          type="button"
+                          onClick={handleDuplicate}
+                          className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+                          title="Duplicate Service"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => { setEditingService(srv); setServiceModalOpen(true); }}
-                          className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200"
+                          className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+                          title="Edit Service"
                         >
                           <Edit className="w-3.5 h-3.5" />
                         </button>
                         <button
+                          type="button"
                           onClick={() => setDeleteConfirm({ type: 'service', id: srv.id, title: srv.title })}
                           className="p-1.5 rounded bg-rose-950/60 border border-rose-500/30 hover:bg-rose-900/60 text-rose-300 cursor-pointer"
                           title="Delete Service"
@@ -531,18 +679,9 @@ export const AdminDashboard: React.FC = () => {
                         </button>
                       </div>
                     </div>
-                    <h4 className="text-base font-bold text-white mb-2">{srv.title}</h4>
-                    <p className="text-xs text-slate-400 line-clamp-3 mb-3">{srv.description}</p>
                   </div>
-                  <Link
-                    to={`/services/${srv.slug}`}
-                    target="_blank"
-                    className="text-xs font-mono text-cyan-400 hover:underline pt-2 border-t border-slate-800 flex items-center gap-1"
-                  >
-                    <Eye className="w-3 h-3" /> View Public Page
-                  </Link>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -773,7 +912,7 @@ export const AdminDashboard: React.FC = () => {
                       </div>
 
                       {/* Details row */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
                         <div>
                           <span className="text-slate-500 block">Service Required:</span>
                           <span className="text-cyan-300 font-bold">{enq.serviceRequired}</span>
@@ -781,6 +920,11 @@ export const AdminDashboard: React.FC = () => {
                         <div>
                           <span className="text-slate-500 block">Budget Range:</span>
                           <span className="text-emerald-400 font-bold">{enq.budgetRange}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 block">Industry & Preference:</span>
+                          <span className="text-slate-300 block">{enq.industry || 'Not specified'}</span>
+                          <span className="text-slate-400 block">Via: {enq.preferredContactMethod || 'Any'}</span>
                         </div>
                         <div>
                           <span className="text-slate-500 block">Contact Info:</span>

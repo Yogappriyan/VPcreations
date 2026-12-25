@@ -36,20 +36,39 @@ export interface Project {
   updatedAt?: string;
 }
 
+export interface ServiceSubItem {
+  title: string;
+  description: string;
+  features: string[];
+}
+
+export interface ServiceWorkflowExample {
+  title: string;
+  steps: string[];
+}
+
 export interface Service {
   id: string;
   title: string;
   slug: string;
+  category?: string;
+  subtitle?: string;
   description: string;
+  businessProblem?: string;
+  howItWorks?: string;
   icon: string;
   features: string[];
   benefits: string[];
   technologies: string[];
+  subServices?: ServiceSubItem[];
+  examples?: ServiceWorkflowExample[];
+  deliveryTypes?: string[];
   developmentProcess?: { step: string; title: string; desc: string }[];
   faq?: { question: string; answer: string }[];
   featured: boolean;
   order?: number;
   createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Skill {
@@ -88,8 +107,10 @@ export interface Enquiry {
   email: string;
   phone: string;
   businessName?: string;
+  industry?: string;
   serviceRequired: string;
   budgetRange: string;
+  preferredContactMethod?: string;
   message: string;
   date: string;
   status: 'New' | 'Contacted' | 'In Progress' | 'Completed' | 'Closed';
