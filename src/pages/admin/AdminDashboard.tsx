@@ -44,13 +44,13 @@ import {
   TestimonialModal 
 } from '../../components/admin/AdminModals';
 import { FirebaseConfigModal } from '../../components/admin/FirebaseConfigModal';
-import { isFirebaseConfigured } from '../../lib/firebase';
+import { isFirebaseConfigured, DataService } from '../../lib/firebase';
 import { normalizeUrl } from '../../lib/utils';
 
 type AdminTab = 'overview' | 'projects' | 'services' | 'skills' | 'experience' | 'testimonials' | 'enquiries' | 'settings';
 
 export const AdminDashboard: React.FC = () => {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
@@ -120,14 +120,32 @@ export const AdminDashboard: React.FC = () => {
         await deleteEnquiry(deleteConfirm.id);
         showToast(`Enquiry deleted.`);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Delete error:", err);
-      showToast('Error: Failed to delete item.');
+      let msg = err?.message || 'Failed to delete item.';
+      try {
+        const parsed = JSON.parse(msg);
+        if (parsed?.error) msg = parsed.error;
+      } catch {
+        // plain string message
+      }
+      showToast(`Error: ${msg}`);
     } finally {
       setIsDeleting(false);
       setDeleteConfirm(null);
     }
   };
+
+  // Auto-seed Firestore once on first authenticated admin visit so all visitors get live cloud data
+  React.useEffect(() => {
+    if (isFirebaseConfigured() && user) {
+      void DataService.seedAllToFirestore(false).then((res) => {
+        if (res.success && res.message.includes('Successfully synced')) {
+          showToast('Portfolio synchronized to live cloud database!');
+        }
+      });
+    }
+  }, [user]);
 
   // Settings local state
   const [settingsForm, setSettingsForm] = useState(settings);
@@ -158,7 +176,14 @@ export const AdminDashboard: React.FC = () => {
       setTimeout(() => setSyncStatus(null), 3000);
     } catch (err: any) {
       console.error('Failed to save settings:', err);
-      showToast(err?.message || 'Error: Failed to save settings.');
+      let msg = err?.message || 'Failed to save settings.';
+      try {
+        const parsed = JSON.parse(msg);
+        if (parsed?.error) msg = parsed.error;
+      } catch {
+        // plain string
+      }
+      showToast(`Error: ${msg}`);
     }
   };
 
@@ -180,7 +205,9 @@ export const AdminDashboard: React.FC = () => {
               <div className="flex items-center gap-2 text-[11px] font-mono">
                 <span className={`w-2 h-2 rounded-full ${isConnectedToFirebase ? 'bg-emerald-400 shadow-[0_0_8px_#10b981]' : 'bg-amber-400'}`}></span>
                 <span className={isConnectedToFirebase ? 'text-emerald-400' : 'text-amber-400'}>
-                  {isConnectedToFirebase ? 'Firebase Firestore Connected' : 'Local Persistence (Ready for Cloud)'}
+                  {isConnectedToFirebase
+                    ? `Live Cloud Sync (${user?.email || 'Firestore'})`
+                    : 'Local Persistence (Ready for Cloud)'}
                 </span>
               </div>
             </div>
@@ -700,7 +727,7 @@ export const AdminDashboard: React.FC = () => {
                 {enquiries.map((enq) => {
                   const cleanPhone = (enq.phone || '').replace(/[^0-9]/g, '');
                   const whatsappReplyUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-                    `Hi ${enq.name}, Vishwa here from VP Creations. I received your enquiry regarding ${enq.serviceRequired}.`
+                    `Hi ${enq.name}, Vishwam Kumar here from VP Creations. I received your enquiry regarding ${enq.serviceRequired}.`
                   )}`;
                   const formattedDate = enq.date && !Number.isNaN(new Date(enq.date).getTime())
                     ? new Date(enq.date).toLocaleDateString()

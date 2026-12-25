@@ -249,7 +249,14 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
       onClose();
     } catch (err: any) {
       console.error('Failed to save project:', err);
-      setError(err?.message || 'Failed to save project. Please try again.');
+      let msg = err?.message || 'Failed to save project. Please try again.';
+      try {
+        const parsed = JSON.parse(msg);
+        if (parsed?.error) msg = parsed.error;
+      } catch {
+        // plain string message
+      }
+      setError(msg);
     } finally {
       setSaving(false);
     }

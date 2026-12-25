@@ -8,8 +8,9 @@ import {
   Enquiry,
   WebsiteSettings
 } from '../types';
-import { DataService } from '../lib/firebase';
+import { DataService, isFirebaseConfigured } from '../lib/firebase';
 import { defaultSettings, defaultProjects } from '../data/defaultData';
+import { useAuth } from '../context/AuthContext';
 
 function useSyncListener(syncKey: string, refetch: () => Promise<void>) {
   useEffect(() => {
@@ -51,6 +52,11 @@ export function useSettings() {
 
   useEffect(() => {
     fetchSettings();
+    const unsub = DataService.subscribeSettings((liveSettings) => {
+      setSettings(liveSettings);
+      setLoading(false);
+    });
+    return () => unsub();
   }, [fetchSettings]);
 
   useSyncListener('settings', fetchSettings);
@@ -91,6 +97,11 @@ export function useProjects() {
 
   useEffect(() => {
     fetchProjects();
+    const unsub = DataService.subscribeProjects((liveProjects) => {
+      setProjects(liveProjects || []);
+      setLoading(false);
+    });
+    return () => unsub();
   }, [fetchProjects]);
 
   useSyncListener('projects', fetchProjects);
@@ -101,7 +112,6 @@ export function useProjects() {
   };
 
   const deleteProject = async (id: string) => {
-    setProjects(prev => prev.filter(p => p.id !== id && p.slug !== id));
     await DataService.deleteProject(id);
     await fetchProjects();
   };
@@ -126,6 +136,11 @@ export function useServices() {
 
   useEffect(() => {
     fetchServices();
+    const unsub = DataService.subscribeServices((liveServices) => {
+      setServices(liveServices);
+      setLoading(false);
+    });
+    return () => unsub();
   }, [fetchServices]);
 
   useSyncListener('services', fetchServices);
@@ -136,7 +151,6 @@ export function useServices() {
   };
 
   const deleteService = async (id: string) => {
-    setServices(prev => prev.filter(s => s.id !== id && s.slug !== id));
     await DataService.deleteService(id);
     await fetchServices();
   };
@@ -161,6 +175,11 @@ export function useSkills() {
 
   useEffect(() => {
     fetchSkills();
+    const unsub = DataService.subscribeSkills((liveSkills) => {
+      setSkills(liveSkills);
+      setLoading(false);
+    });
+    return () => unsub();
   }, [fetchSkills]);
 
   useSyncListener('skills', fetchSkills);
@@ -171,7 +190,6 @@ export function useSkills() {
   };
 
   const deleteSkill = async (id: string) => {
-    setSkills(prev => prev.filter(s => s.id !== id));
     await DataService.deleteSkill(id);
     await fetchSkills();
   };
@@ -196,6 +214,11 @@ export function useExperience() {
 
   useEffect(() => {
     fetchExp();
+    const unsub = DataService.subscribeExperience((liveExp) => {
+      setExperience(liveExp);
+      setLoading(false);
+    });
+    return () => unsub();
   }, [fetchExp]);
 
   useSyncListener('experience', fetchExp);
@@ -206,7 +229,6 @@ export function useExperience() {
   };
 
   const deleteExperience = async (id: string) => {
-    setExperience(prev => prev.filter(e => e.id !== id));
     await DataService.deleteExperience(id);
     await fetchExp();
   };
@@ -231,6 +253,11 @@ export function useTestimonials() {
 
   useEffect(() => {
     fetchTest();
+    const unsub = DataService.subscribeTestimonials((liveTestimonials) => {
+      setTestimonials(liveTestimonials);
+      setLoading(false);
+    });
+    return () => unsub();
   }, [fetchTest]);
 
   useSyncListener('testimonials', fetchTest);
@@ -241,7 +268,6 @@ export function useTestimonials() {
   };
 
   const deleteTestimonial = async (id: string) => {
-    setTestimonials(prev => prev.filter(t => t.id !== id));
     await DataService.deleteTestimonial(id);
     await fetchTest();
   };
@@ -250,10 +276,18 @@ export function useTestimonials() {
 }
 
 export function useEnquiries() {
+  const { isAdmin, user } = useAuth();
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const canReadEnquiries = isFirebaseConfigured() ? (isAdmin && !!user) : isAdmin;
+
   const fetchEnquiries = useCallback(async () => {
+    if (!canReadEnquiries) {
+      setEnquiries([]);
+      setLoading(false);
+      return;
+    }
     try {
       const data = await DataService.getEnquiries();
       setEnquiries(data);
@@ -262,17 +296,25 @@ export function useEnquiries() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [canReadEnquiries]);
 
   useEffect(() => {
     fetchEnquiries();
-  }, [fetchEnquiries]);
+    if (!canReadEnquiries) return;
+    const unsub = DataService.subscribeEnquiries((liveEnquiries) => {
+      setEnquiries(liveEnquiries);
+      setLoading(false);
+    });
+    return () => unsub();
+  }, [fetchEnquiries, canReadEnquiries]);
 
   useSyncListener('enquiries', fetchEnquiries);
 
   const submitEnquiry = async (data: Omit<Enquiry, 'id' | 'date' | 'status' | 'read'>) => {
     const res = await DataService.submitEnquiry(data);
-    await fetchEnquiries();
+    if (canReadEnquiries) {
+      await fetchEnquiries();
+    }
     return res;
   };
 
@@ -282,7 +324,6 @@ export function useEnquiries() {
   };
 
   const deleteEnquiry = async (id: string) => {
-    setEnquiries(prev => prev.filter(e => e.id !== id));
     await DataService.deleteEnquiry(id);
     await fetchEnquiries();
   };

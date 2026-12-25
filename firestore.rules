@@ -1,49 +1,338 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Helper function to check if user is authenticated admin
-    function isAdmin() {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Health check document for connection verification
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Shared Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
       return request.auth != null;
     }
 
-    // Public portfolio collections: readable by anyone, writable only by admin
+    function isAdmin() {
+      return isSignedIn() && (
+        (
+          request.auth.token.email == 'vkalvaro1005@gmail.com' &&
+          request.auth.token.email_verified == true
+        ) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidProject(data, docId) {
+      return data.keys().hasAll([
+        'id', 'title', 'slug', 'category', 'shortDescription', 'description',
+        'image', 'technologies', 'featured', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'title', 'slug', 'category', 'subtitle', 'browserUrl',
+        'bannerHeadline', 'bannerSubheadline', 'shortDescription', 'description',
+        'problem', 'solution', 'challenges', 'results', 'clientType',
+        'image', 'gallery', 'technologies', 'keyBadges', 'features',
+        'developmentProcess', 'architecture', 'metrics', 'liveUrl',
+        'githubUrl', 'featured', 'order', 'createdAt', 'updatedAt'
+      ]) &&
+      data.id == docId &&
+      isValidId(data.id) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+      isValidId(data.slug) &&
+      data.category is string && data.category.size() >= 1 && data.category.size() <= 150 &&
+      isOptString(data, 'subtitle', 200) &&
+      isOptString(data, 'browserUrl', 300) &&
+      isOptString(data, 'bannerHeadline', 300) &&
+      isOptString(data, 'bannerSubheadline', 400) &&
+      data.shortDescription is string && data.shortDescription.size() <= 2000 &&
+      data.description is string && data.description.size() <= 10000 &&
+      isOptString(data, 'problem', 5000) &&
+      isOptString(data, 'solution', 5000) &&
+      isOptString(data, 'challenges', 5000) &&
+      isOptString(data, 'results', 5000) &&
+      isOptString(data, 'clientType', 200) &&
+      data.image is string && data.image.size() >= 1 && data.image.size() <= 400000 &&
+      (!('gallery' in data) || isStringList(data.gallery, 10)) &&
+      isStringList(data.technologies, 30) &&
+      (!('keyBadges' in data) || isStringList(data.keyBadges, 10)) &&
+      (!('features' in data) || isStringList(data.features, 30)) &&
+      (!('developmentProcess' in data) || isStringList(data.developmentProcess, 20)) &&
+      (!('architecture' in data) || data.architecture is map) &&
+      (!('metrics' in data) || (data.metrics is list && data.metrics.size() <= 10)) &&
+      isOptString(data, 'liveUrl', 500) &&
+      isOptString(data, 'githubUrl', 500) &&
+      data.featured is bool &&
+      (!('order' in data) || (data.order is number && data.order >= 0 && data.order <= 10000));
+    }
+
+    function isValidService(data, docId) {
+      return data.keys().hasAll([
+        'id', 'title', 'slug', 'description', 'icon',
+        'features', 'benefits', 'technologies', 'featured', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'title', 'slug', 'description', 'icon', 'features', 'benefits',
+        'technologies', 'developmentProcess', 'faq', 'featured', 'order',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.id == docId &&
+      isValidId(data.id) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+      isValidId(data.slug) &&
+      data.description is string && data.description.size() <= 5000 &&
+      data.icon is string && data.icon.size() >= 1 && data.icon.size() <= 64 &&
+      isStringList(data.features, 30) &&
+      isStringList(data.benefits, 30) &&
+      isStringList(data.technologies, 30) &&
+      (!('developmentProcess' in data) || (data.developmentProcess is list && data.developmentProcess.size() <= 20)) &&
+      (!('faq' in data) || (data.faq is list && data.faq.size() <= 20)) &&
+      data.featured is bool &&
+      (!('order' in data) || (data.order is number && data.order >= 0 && data.order <= 10000));
+    }
+
+    function isValidSkill(data, docId) {
+      return data.keys().hasAll(['id', 'name', 'category', 'level', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['id', 'name', 'category', 'level', 'icon', 'order', 'createdAt', 'updatedAt']) &&
+      data.id == docId &&
+      isValidId(data.id) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+      data.category in ['Frontend', 'Backend', 'Database', 'Payments', 'Automation', 'Deployment', 'AI'] &&
+      data.level is number && data.level >= 0 && data.level <= 100 &&
+      isOptString(data, 'icon', 64) &&
+      (!('order' in data) || (data.order is number && data.order >= 0 && data.order <= 10000));
+    }
+
+    function isValidExperience(data, docId) {
+      return data.keys().hasAll(['id', 'year', 'title', 'description', 'technologies', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['id', 'year', 'title', 'role', 'description', 'technologies', 'order', 'createdAt', 'updatedAt']) &&
+      data.id == docId &&
+      isValidId(data.id) &&
+      data.year is string && data.year.size() >= 1 && data.year.size() <= 60 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+      isOptString(data, 'role', 200) &&
+      data.description is string && data.description.size() <= 5000 &&
+      isStringList(data.technologies, 30) &&
+      (!('order' in data) || (data.order is number && data.order >= 0 && data.order <= 10000));
+    }
+
+    function isValidTestimonial(data, docId) {
+      return data.keys().hasAll(['id', 'clientName', 'business', 'testimonial', 'rating', 'featured', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['id', 'clientName', 'business', 'testimonial', 'rating', 'photo', 'featured', 'createdAt', 'updatedAt']) &&
+      data.id == docId &&
+      isValidId(data.id) &&
+      data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 150 &&
+      data.business is string && data.business.size() <= 200 &&
+      data.testimonial is string && data.testimonial.size() >= 1 && data.testimonial.size() <= 3000 &&
+      data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+      isOptString(data, 'photo', 400000) &&
+      data.featured is bool;
+    }
+
+    function isValidEnquiry(data, docId) {
+      return data.keys().hasAll([
+        'id', 'name', 'email', 'serviceRequired', 'budgetRange',
+        'message', 'date', 'status', 'read', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'name', 'email', 'phone', 'businessName', 'serviceRequired',
+        'budgetRange', 'message', 'date', 'status', 'read', 'createdAt', 'updatedAt'
+      ]) &&
+      data.id == docId &&
+      isValidId(data.id) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 150 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+      isOptString(data, 'phone', 40) &&
+      isOptString(data, 'businessName', 200) &&
+      data.serviceRequired is string && data.serviceRequired.size() >= 1 && data.serviceRequired.size() <= 200 &&
+      data.budgetRange is string && data.budgetRange.size() >= 1 && data.budgetRange.size() <= 100 &&
+      data.message is string && data.message.size() >= 1 && data.message.size() <= 5000 &&
+      data.date is string && data.date.size() >= 1 && data.date.size() <= 64 &&
+      data.status in ['New', 'Contacted', 'In Progress', 'Completed', 'Closed'] &&
+      data.read is bool;
+    }
+
+    function isValidGeneralSettings(data) {
+      return data.keys().hasAll(['name', 'tagline', 'personName', 'email', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly([
+        'name', 'tagline', 'personName', 'profession', 'phone', 'email',
+        'whatsappNumber', 'linkedinUrl', 'githubUrl', 'instagramUrl',
+        'heroTitle', 'heroSubtitle', 'heroDescription', 'heroImage',
+        'resumePdfUrl', 'seoTitle', 'seoDescription', 'favicon', 'footerText',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() <= 150 &&
+      data.tagline is string && data.tagline.size() <= 200 &&
+      data.personName is string && data.personName.size() <= 150 &&
+      isOptString(data, 'profession', 300) &&
+      isOptString(data, 'phone', 40) &&
+      data.email is string && data.email.size() <= 254 &&
+      isOptString(data, 'whatsappNumber', 40) &&
+      isOptString(data, 'linkedinUrl', 500) &&
+      isOptString(data, 'githubUrl', 500) &&
+      isOptString(data, 'instagramUrl', 500) &&
+      isOptString(data, 'heroTitle', 300) &&
+      isOptString(data, 'heroSubtitle', 200) &&
+      isOptString(data, 'heroDescription', 2000) &&
+      isOptString(data, 'heroImage', 400000) &&
+      isOptString(data, 'resumePdfUrl', 500) &&
+      isOptString(data, 'seoTitle', 200) &&
+      isOptString(data, 'seoDescription', 500) &&
+      isOptString(data, 'favicon', 400000) &&
+      isOptString(data, 'footerText', 500);
+    }
+
+    function isValidDeletedRecords(data) {
+      return data.keys().hasAll(['createdAt', 'updatedAt']) &&
+      data.keys().hasOnly([
+        'deletedProjectIds', 'deletedServiceIds', 'deletedSkillIds',
+        'deletedExperienceIds', 'deletedTestimonialIds', 'deletedEnquiryIds',
+        'seeded', 'createdAt', 'updatedAt'
+      ]) &&
+      (!('deletedProjectIds' in data) || isStringList(data.deletedProjectIds, 500)) &&
+      (!('deletedServiceIds' in data) || isStringList(data.deletedServiceIds, 200)) &&
+      (!('deletedSkillIds' in data) || isStringList(data.deletedSkillIds, 200)) &&
+      (!('deletedExperienceIds' in data) || isStringList(data.deletedExperienceIds, 200)) &&
+      (!('deletedTestimonialIds' in data) || isStringList(data.deletedTestimonialIds, 200)) &&
+      (!('deletedEnquiryIds' in data) || isStringList(data.deletedEnquiryIds, 500)) &&
+      (!('seeded' in data) || data.seeded is bool);
+    }
+
+    // Projects Collection
     match /projects/{projectId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow list: if true;
+      allow get: if isValidId(projectId);
+      allow create: if isAdmin() && isValidId(projectId) && isValidProject(incoming(), projectId) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(projectId) && isValidProject(incoming(), projectId) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'category', 'subtitle', 'browserUrl',
+          'bannerHeadline', 'bannerSubheadline', 'shortDescription', 'description',
+          'problem', 'solution', 'challenges', 'results', 'clientType',
+          'image', 'gallery', 'technologies', 'keyBadges', 'features',
+          'developmentProcess', 'architecture', 'metrics', 'liveUrl',
+          'githubUrl', 'featured', 'order', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(projectId);
     }
 
+    // Services Collection
     match /services/{serviceId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow list: if true;
+      allow get: if isValidId(serviceId);
+      allow create: if isAdmin() && isValidId(serviceId) && isValidService(incoming(), serviceId) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(serviceId) && isValidService(incoming(), serviceId) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'description', 'icon', 'features', 'benefits',
+          'technologies', 'developmentProcess', 'faq', 'featured', 'order', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(serviceId);
     }
 
+    // Skills Collection
     match /skills/{skillId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow list: if true;
+      allow get: if isValidId(skillId);
+      allow create: if isAdmin() && isValidId(skillId) && isValidSkill(incoming(), skillId) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(skillId) && isValidSkill(incoming(), skillId) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'level', 'icon', 'order', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(skillId);
     }
 
+    // Experience Collection
     match /experience/{expId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow list: if true;
+      allow get: if isValidId(expId);
+      allow create: if isAdmin() && isValidId(expId) && isValidExperience(incoming(), expId) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(expId) && isValidExperience(incoming(), expId) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['year', 'title', 'role', 'description', 'technologies', 'order', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(expId);
     }
 
+    // Testimonials Collection
     match /testimonials/{testId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow list: if true;
+      allow get: if isValidId(testId);
+      allow create: if isAdmin() && isValidId(testId) && isValidTestimonial(incoming(), testId) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(testId) && isValidTestimonial(incoming(), testId) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['clientName', 'business', 'testimonial', 'rating', 'photo', 'featured', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(testId);
     }
 
-    match /settings/{settingId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    // Enquiries: Any visitor can submit, but only authenticated admin can read, modify or delete
+    // Enquiries Collection (Public submit, Admin-only read/update/delete)
     match /enquiries/{enquiryId} {
-      allow create: if request.resource.data.name is string 
-                    && request.resource.data.email is string 
-                    && request.resource.data.message is string;
-      allow read, update, delete: if isAdmin();
+      allow list: if isAdmin();
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow create: if isValidId(enquiryId) && isValidEnquiry(incoming(), enquiryId) &&
+        incoming().status == 'New' && incoming().read == false &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(enquiryId) && isValidEnquiry(incoming(), enquiryId) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'read', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(enquiryId);
+    }
+
+    // Settings Collection (general + deleted_records)
+    match /settings/{settingId} {
+      allow get: if settingId in ['general', 'deleted_records'];
+      allow list: if true;
+      allow create: if isAdmin() && (
+        (settingId == 'general' && isValidGeneralSettings(incoming())) ||
+        (settingId == 'deleted_records' && isValidDeletedRecords(incoming()))
+      ) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && (
+        (settingId == 'general' && isValidGeneralSettings(incoming()) && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'tagline', 'personName', 'profession', 'phone', 'email',
+          'whatsappNumber', 'linkedinUrl', 'githubUrl', 'instagramUrl',
+          'heroTitle', 'heroSubtitle', 'heroDescription', 'heroImage',
+          'resumePdfUrl', 'seoTitle', 'seoDescription', 'favicon', 'footerText', 'updatedAt'
+        ])) ||
+        (settingId == 'deleted_records' && isValidDeletedRecords(incoming()) && incoming().diff(existing()).affectedKeys().hasOnly([
+          'deletedProjectIds', 'deletedServiceIds', 'deletedSkillIds',
+          'deletedExperienceIds', 'deletedTestimonialIds', 'deletedEnquiryIds',
+          'seeded', 'updatedAt'
+        ]))
+      ) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Admins Registry (Owner-only management)
+    match /admins/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list, create, update, delete: if false;
     }
   }
 }

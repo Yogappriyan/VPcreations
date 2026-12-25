@@ -1,0 +1,214 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio project case study displayed on the website.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "subtitle": { "type": "string", "maxLength": 200 },
+        "browserUrl": { "type": "string", "maxLength": 300 },
+        "bannerHeadline": { "type": "string", "maxLength": 300 },
+        "bannerSubheadline": { "type": "string", "maxLength": 400 },
+        "shortDescription": { "type": "string", "maxLength": 2000 },
+        "description": { "type": "string", "maxLength": 10000 },
+        "problem": { "type": "string", "maxLength": 5000 },
+        "solution": { "type": "string", "maxLength": 5000 },
+        "challenges": { "type": "string", "maxLength": 5000 },
+        "results": { "type": "string", "maxLength": 5000 },
+        "clientType": { "type": "string", "maxLength": 200 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 400000 },
+        "gallery": { "type": "array", "description": "Gallery image URLs (max 10)" },
+        "technologies": { "type": "array", "description": "Technologies list (max 30)" },
+        "keyBadges": { "type": "array", "description": "Key tech badges (max 10)" },
+        "features": { "type": "array", "description": "Feature highlights (max 30)" },
+        "developmentProcess": { "type": "array", "description": "Process steps (max 20)" },
+        "architecture": { "type": "object", "description": "Architecture breakdown map" },
+        "metrics": { "type": "array", "description": "Optional metrics array (max 10)" },
+        "liveUrl": { "type": "string", "maxLength": 500 },
+        "githubUrl": { "type": "string", "maxLength": 500 },
+        "featured": { "type": "boolean" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "slug", "category", "shortDescription", "description", "image", "technologies", "featured", "createdAt", "updatedAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Service offering listed on VP Creations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "description": { "type": "string", "maxLength": 5000 },
+        "icon": { "type": "string", "maxLength": 64 },
+        "features": { "type": "array" },
+        "benefits": { "type": "array" },
+        "technologies": { "type": "array" },
+        "developmentProcess": { "type": "array" },
+        "faq": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "slug", "description", "icon", "features", "benefits", "technologies", "featured", "createdAt", "updatedAt"]
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Technical skill entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Frontend", "Backend", "Database", "Payments", "Automation", "Deployment", "AI"] },
+        "level": { "type": "number" },
+        "icon": { "type": "string", "maxLength": 64 },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "level", "createdAt", "updatedAt"]
+    },
+    "Experience": {
+      "title": "Experience",
+      "description": "Career milestone entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "year": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "role": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "technologies": { "type": "array" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "year", "title", "description", "technologies", "createdAt", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Client testimonial entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientName": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "business": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "testimonial": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "rating": { "type": "number" },
+        "photo": { "type": "string", "maxLength": 400000 },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clientName", "business", "testimonial", "rating", "featured", "createdAt", "updatedAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Visitor contact enquiry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "businessName": { "type": "string", "maxLength": 200 },
+        "serviceRequired": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "budgetRange": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "date": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["New", "Contacted", "In Progress", "Completed", "Closed"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "serviceRequired", "budgetRange", "message", "date", "status", "read", "createdAt", "updatedAt"]
+    },
+    "WebsiteSettings": {
+      "title": "WebsiteSettings",
+      "description": "Global site settings stored at settings/general.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 150 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "personName": { "type": "string", "maxLength": 150 },
+        "profession": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 254 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "linkedinUrl": { "type": "string", "maxLength": 500 },
+        "githubUrl": { "type": "string", "maxLength": 500 },
+        "instagramUrl": { "type": "string", "maxLength": 500 },
+        "heroTitle": { "type": "string", "maxLength": 300 },
+        "heroSubtitle": { "type": "string", "maxLength": 200 },
+        "heroDescription": { "type": "string", "maxLength": 2000 },
+        "heroImage": { "type": "string", "maxLength": 400000 },
+        "resumePdfUrl": { "type": "string", "maxLength": 500 },
+        "seoTitle": { "type": "string", "maxLength": 200 },
+        "seoDescription": { "type": "string", "maxLength": 500 },
+        "favicon": { "type": "string", "maxLength": 400000 },
+        "footerText": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "tagline", "personName", "email", "createdAt", "updatedAt"]
+    },
+    "DeletedRecords": {
+      "title": "DeletedRecords",
+      "description": "Tombstone IDs for permanently deleted defaults stored at settings/deleted_records.",
+      "type": "object",
+      "properties": {
+        "deletedProjectIds": { "type": "array" },
+        "deletedServiceIds": { "type": "array" },
+        "deletedSkillIds": { "type": "array" },
+        "deletedExperienceIds": { "type": "array" },
+        "deletedTestimonialIds": { "type": "array" },
+        "deletedEnquiryIds": { "type": "array" },
+        "seeded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedAt"]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio projects publicly readable and admin-writable."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Service offerings publicly readable and admin-writable."
+    },
+    "/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/Skill" },
+      "description": "Technical skills publicly readable and admin-writable."
+    },
+    "/experience/{expId}": {
+      "schema": { "$ref": "#/entities/Experience" },
+      "description": "Career milestones publicly readable and admin-writable."
+    },
+    "/testimonials/{testId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Client testimonials publicly readable and admin-writable."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Contact enquiries creatable by visitors and readable/manageable only by admin."
+    },
+    "/settings/general": {
+      "schema": { "$ref": "#/entities/WebsiteSettings" },
+      "description": "Global site branding and contact settings."
+    },
+    "/settings/deleted_records": {
+      "schema": { "$ref": "#/entities/DeletedRecords" },
+      "description": "Tombstone IDs preventing deleted default records from reappearing."
+    }
+  }
+}

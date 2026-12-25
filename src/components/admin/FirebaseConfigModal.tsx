@@ -73,7 +73,7 @@ export const FirebaseConfigModal: React.FC<FirebaseConfigModalProps> = ({
   const handleSeedFirestore = async () => {
     setSeeding(true);
     setTestResult(null);
-    const res = await DataService.seedAllToFirestore();
+    const res = await DataService.seedAllToFirestore(true);
     setSeeding(false);
     setTestResult({ success: res.success, message: res.message });
   };
