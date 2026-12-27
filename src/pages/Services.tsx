@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useServices } from '../hooks/usePortfolioData';
+import { ASSETS } from '../lib/assets';
 import { ServiceCard } from '../components/cards/ServiceCard';
 import { SectionHeader } from '../components/common/SectionHeader';
 
@@ -42,28 +43,48 @@ export const Services: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
           <Link
             to="/automation"
-            className="p-5 rounded-xl bg-[#080d1a] border border-slate-800/80 hover:border-sky-500/40 flex items-center justify-between gap-4 transition-colors"
+            className="group p-4 rounded-xl bg-[#080d1a] border border-slate-800/80 hover:border-sky-500/40 flex items-center justify-between gap-4 transition-colors"
           >
-            <div>
-              <p className="text-xs text-sky-400 font-medium mb-0.5">Featured Hub</p>
-              <p className="text-base font-semibold text-white font-['Outfit']">
-                AI & Business Automation Workflows
-              </p>
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="w-20 h-14 rounded-lg overflow-hidden border border-slate-800/80 shrink-0 bg-[#060a16]">
+                <img
+                  src={ASSETS.automationWorkflow}
+                  alt="AI and business automation workflows"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs text-sky-400 font-medium mb-0.5">Featured Hub</p>
+                <p className="text-base font-semibold text-white font-['Outfit'] truncate">
+                  AI &amp; Business Automation Workflows
+                </p>
+              </div>
             </div>
-            <ArrowRight className="w-4 h-4 text-sky-400 shrink-0" />
+            <ArrowRight className="w-4 h-4 text-sky-400 shrink-0 transition-transform group-hover:translate-x-1" />
           </Link>
 
           <Link
             to="/software-solutions"
-            className="p-5 rounded-xl bg-[#080d1a] border border-slate-800/80 hover:border-sky-500/40 flex items-center justify-between gap-4 transition-colors"
+            className="group p-4 rounded-xl bg-[#080d1a] border border-slate-800/80 hover:border-sky-500/40 flex items-center justify-between gap-4 transition-colors"
           >
-            <div>
-              <p className="text-xs text-sky-400 font-medium mb-0.5">Featured Hub</p>
-              <p className="text-base font-semibold text-white font-['Outfit']">
-                ERP, CRM, Billing & Software Ecosystem
-              </p>
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="w-20 h-14 rounded-lg overflow-hidden border border-slate-800/80 shrink-0 bg-[#060a16]">
+                <img
+                  src={ASSETS.softwareErp}
+                  alt="Custom ERP, CRM, billing, and business software ecosystem"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs text-sky-400 font-medium mb-0.5">Featured Hub</p>
+                <p className="text-base font-semibold text-white font-['Outfit'] truncate">
+                  ERP, CRM, Billing &amp; Software Ecosystem
+                </p>
+              </div>
             </div>
-            <ArrowRight className="w-4 h-4 text-sky-400 shrink-0" />
+            <ArrowRight className="w-4 h-4 text-sky-400 shrink-0 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
 

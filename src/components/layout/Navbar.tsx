@@ -53,7 +53,7 @@ export const Navbar: React.FC = () => {
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-lg"
           >
             <img
-              src="/images/vp-logo.jpg"
+              src="/images/vpfinallogo.jpg"
               alt={settings.name || 'VP Creations'}
               referrerPolicy="no-referrer"
               className="w-8 h-8 rounded-lg object-cover border border-slate-700/80"

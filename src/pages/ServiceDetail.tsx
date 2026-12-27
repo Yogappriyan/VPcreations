@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useServices, useSettings } from '../hooks/usePortfolioData';
 import { getServiceIcon } from '../lib/serviceIcons';
+import { getServiceImage } from '../lib/assets';
 import { sanitizeWhatsappNumber } from '../lib/utils';
 import { ContactForm } from '../components/forms/ContactForm';
 
@@ -17,6 +18,12 @@ export const ServiceDetail: React.FC = () => {
   const { services, loading } = useServices();
   const { settings } = useSettings();
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
+
+  useEffect(() => {
+    setHeroImgFailed(false);
+    setOpenFaqIndex(0);
+  }, [slug]);
 
   const service = services.find((s) => s.slug === slug || s.id === slug);
 
@@ -47,6 +54,7 @@ export const ServiceDetail: React.FC = () => {
   }
 
   const Icon = getServiceIcon(service.icon);
+  const serviceImage = getServiceImage(service);
   const whatsappUrl = `https://wa.me/${sanitizeWhatsappNumber(settings.whatsappNumber)}?text=${encodeURIComponent(
     `Hello VP Creations, I am interested in ${service.title}.`
   )}`;
@@ -63,8 +71,8 @@ export const ServiceDetail: React.FC = () => {
         </Link>
 
         {/* Header */}
-        <div className="pb-12 border-b border-slate-800/80 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-8">
+        <div className="pb-12 border-b border-slate-800/80 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+          <div className="lg:col-span-6 flex flex-col justify-center">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-11 h-11 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-sky-400 shrink-0">
                 <Icon className="w-5 h-5" />
@@ -86,7 +94,7 @@ export const ServiceDetail: React.FC = () => {
               </p>
             )}
 
-            <p className="mt-4 text-slate-400 text-base leading-relaxed max-w-3xl">
+            <p className="mt-4 text-slate-400 text-base leading-relaxed max-w-2xl">
               {service.description}
             </p>
 
@@ -102,25 +110,45 @@ export const ServiceDetail: React.FC = () => {
                 ))}
               </div>
             )}
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href="#enquire"
+                className="py-3.5 px-6 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+              >
+                <span>Request This Service</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-3.5 px-5 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-500/30 text-emerald-300 font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Discuss on WhatsApp</span>
+              </a>
+            </div>
           </div>
 
-          <div className="lg:col-span-4 flex flex-col gap-3">
-            <a
-              href="#enquire"
-              className="w-full py-3.5 px-5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2"
-            >
-              <span>Request This Service</span>
-              <ArrowRight className="w-4 h-4" />
-            </a>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-3 px-5 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-500/30 text-emerald-300 font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>Discuss on WhatsApp</span>
-            </a>
+          <div className="lg:col-span-6">
+            <div className="relative h-full min-h-[260px] aspect-[16/10] lg:aspect-auto rounded-2xl overflow-hidden border border-slate-800/80 bg-[#080d1a]">
+              {!heroImgFailed ? (
+                <img
+                  key={service.slug}
+                  src={serviceImage}
+                  alt={`${service.title} visual showcase`}
+                  referrerPolicy="no-referrer"
+                  onError={() => setHeroImgFailed(true)}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-slate-900 via-[#080d1a] to-sky-950/40 flex items-center justify-center">
+                  <Icon className="w-16 h-16 text-sky-400/60" />
+                </div>
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#040711]/75 via-[#040711]/10 to-transparent pointer-events-none" />
+            </div>
           </div>
         </div>
 

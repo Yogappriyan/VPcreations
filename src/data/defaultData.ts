@@ -8,8 +8,8 @@ export const defaultSettings: WebsiteSettings = {
   phone: "7845292609",
   email: "contact@vpcreations.in",
   whatsappNumber: "917845292609",
-  linkedinUrl: "https://linkedin.com/in/vishwam-kumar",
-  githubUrl: "https://github.com/vishwamkumar",
+  linkedinUrl: "https://linkedin.com/in/vishwa",
+  githubUrl: "https://github.com/vishwa",
   instagramUrl: "https://instagram.com/vpcreations.dev",
   heroTitle: "We Build Digital Solutions That Power Businesses.",
   heroSubtitle: "Digital Transformation · AI Automation · Custom Software",
@@ -18,7 +18,7 @@ export const defaultSettings: WebsiteSettings = {
   resumePdfUrl: "/resume-vishwam-kumar.pdf",
   seoTitle: "VP Creations | Digital Transformation, AI Automation & Custom Software",
   seoDescription: "From websites to complete business systems — VP Creations builds custom websites, e-commerce platforms, AI automation, billing software, ERP, CRM, and mobile applications.",
-  favicon: "/images/vp-logo.jpg",
+  favicon: "/images/vpfinallogo.jpg",
   footerText: "© 2026 VP Creations. All rights reserved. From Websites to Complete Business Systems."
 };
 

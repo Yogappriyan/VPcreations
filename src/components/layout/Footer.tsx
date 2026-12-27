@@ -51,7 +51,7 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-4 space-y-4">
             <Link to="/" className="inline-flex items-center gap-3">
               <img
-                src="/images/vp-logo.jpg"
+                src="/images/vpfinallogo.jpg"
                 alt={brandName}
                 referrerPolicy="no-referrer"
                 className="w-9 h-9 rounded-lg object-cover border border-slate-700/80"
