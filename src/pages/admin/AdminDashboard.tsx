@@ -866,7 +866,7 @@ export const AdminDashboard: React.FC = () => {
                 {enquiries.map((enq) => {
                   const cleanPhone = (enq.phone || '').replace(/[^0-9]/g, '');
                   const whatsappReplyUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-                    `Hi ${enq.name}, Vishwam Kumar here from VP Creations. I received your enquiry regarding ${enq.serviceRequired}.`
+                    `Hi ${enq.name}, Vishwa here from VP Creations. I received your enquiry regarding ${enq.serviceRequired}.`
                   )}`;
                   const formattedDate = enq.date && !Number.isNaN(new Date(enq.date).getTime())
                     ? new Date(enq.date).toLocaleDateString()

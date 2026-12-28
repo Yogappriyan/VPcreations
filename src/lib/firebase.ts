@@ -57,7 +57,7 @@ import {
 } from './storage';
 
 export const ADMIN_EMAIL = 'vkalvaro1005@gmail.com';
-export const PUBLIC_CONTACT_EMAIL = 'contact@vpcreations.in';
+export const PUBLIC_CONTACT_EMAIL = 'designs2306@gmail.com';
 const MAX_IMAGE_CHARS = 400_000;
 
 /**

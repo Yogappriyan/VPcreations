@@ -136,7 +136,7 @@ export const About: React.FC = () => {
                 Founder & Technical Lead
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold text-white font-['Outfit']">
-                {settings.personName || 'Vishwam Kumar'}
+                {settings.personName || 'Vishwa'}
               </h2>
               <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
                 Leading architecture and engineering at VP Creations across full-stack web
